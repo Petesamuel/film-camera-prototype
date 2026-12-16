@@ -4,14 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Film camera prototype</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Film Cam">
+<meta name="theme-color" content="#000000">
 <meta name="claude:search" content="A working prototype of a film look video camera app. It applies live film effects such as grain, dust, halation, fisheye, duotone and 12 fps motion blur to a demo scene or a video clip, with a spring-loaded power zoom slider and lens or digital zoom modes. Dark, minimal camera interface with a looks tray, record and photo buttons.">
 <style>
-:root{--r:12px;--acc:#FFC24B;--mat:rgba(28,28,30,.62);--rec:#ff4d3d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root{--r:10px;--acc:#FFC24B;--mat:rgba(16,16,18,.34);--rec:#ff4d3d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;font-family:-apple-system,"SF Pro Text",system-ui,Inter,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button{border:0;padding:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer}
 svg{display:block}
-.mat{background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
+.mat{border:1px solid rgba(255,255,255,.16);background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
 .ic{width:44px;height:44px;border-radius:var(--r);display:grid;place-items:center;flex:none}
 .pill{flex:none;height:44px;padding:0 16px;border-radius:var(--r);background:rgba(255,255,255,.12);font-size:15px;font-weight:500}
 .pill.on{background:#fff;color:#1c1c1e;font-weight:600}
@@ -35,7 +40,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 #slider .t{top:12px}#slider .w{bottom:12px}
 #slider .track{position:absolute;left:27px;top:40px;width:2px;height:120px;border-radius:var(--r);background:rgba(255,255,255,.4)}
 #slider .detent{position:absolute;left:20px;top:99px;width:16px;height:2px;border-radius:var(--r);background:rgba(255,255,255,.72)}
-#fill{position:absolute;left:27px;width:2px;background:var(--acc);top:100px;height:0}
+#fill{position:absolute;left:27px;width:2px;background:var(--acc);top:88px;height:0}
 #knob{position:absolute;left:8px;top:80px;width:40px;height:40px;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
 #slider.drag #knob{transition:none}
 .expo{position:absolute;left:calc(var(--sal) + 16px);bottom:calc(var(--sab) + 136px);display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -121,16 +126,52 @@ input[type=color]{width:56px;height:44px;padding:0;border:0;border-radius:var(--
 #toast{position:absolute;left:50%;top:calc(var(--sat) + 68px);transform:translateX(-50%);max-width:80%;padding:8px 16px;border-radius:var(--r);font-size:13px;line-height:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
 
+/* compact pass: lighter outlines, smaller controls, 44px touch areas kept with ::after */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;--trk:rgba(255,255,255,.3)}
+input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--trk)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+input[type=range]::-moz-range-track{height:2px;border-radius:2px;background:var(--trk)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+#wbK{--trk:linear-gradient(90deg,#7db4ff,#fff 50%,#ffb25e)}#wbT{--trk:linear-gradient(90deg,#5fd48f,#fff 50%,#e578d6)}
+#srcBtn,#looksBtn,#flip{width:40px;height:40px}
+#lookChip{height:36px;padding:0 12px;font-size:13px}
+.timer{height:28px;top:8px;font-size:13px;padding:0 10px}
+#srcBtn,#lookChip,#looksBtn,#flip,#mode,#emode,#read{position:relative}
+#srcBtn::after,#lookChip::after,#looksBtn::after,#flip::after,#mode::after,#emode::after,#read::after{content:"";position:absolute;inset:-6px -2px}
+.zoom,.expo{gap:6px}
+#read,#ev{width:52px;height:36px;font-size:13px}
+#slider,#eslider{width:52px;height:176px}
+#slider .track,#eslider .track{left:25px;top:32px;height:112px;width:2px}
+#slider .detent,#eslider .detent{left:19px;top:87px;width:14px}
+#knob,#eknob{left:10px;top:72px;width:32px;height:32px}
+#fill{left:25px}
+#slider{font-size:11px}#slider .t{top:9px}#slider .w{bottom:9px}
+#mode,#emode{width:52px;height:32px;font-size:11px;letter-spacing:.02em;text-transform:uppercase}
+.lens{right:60px;height:36px}.lens button{width:40px;height:36px}.lens span{width:30px;height:30px}
+#eknob svg{width:16px;height:16px}
+.bar{height:64px}
+#rec{width:64px;height:64px;border-width:3px}#rec i{width:50px;height:50px}.recording #rec i{width:24px;height:24px;border-radius:6px}
+#photo{width:40px;height:40px;border-width:1.5px}#photo i{width:28px;height:28px}
+#lib{width:40px;height:40px;border-width:1.5px}
+.wb{width:228px;height:56px;flex-direction:row;align-items:center;gap:8px;padding:0 12px 0 4px;border-radius:var(--r);bottom:calc(var(--sab) + 108px)}
+#wbBtn{width:44px;height:46px;padding:0;justify-content:center;flex:none;border-radius:8px}
+.wbd{width:1px;height:28px;background:rgba(255,255,255,.16);flex:none}
+.wbs{flex:1;min-width:0;width:auto;padding:0}
+.wr{height:26px;font-size:11px}.wr span{width:26px}.wr b{width:40px}.wr input{height:26px}
+.stock{width:64px}.stock i{width:64px;height:64px}
+.pill{height:40px;font-size:14px;padding:0 14px}
 @media (orientation:landscape) and (max-height:540px){
 .top{top:16px;left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px)}
 #lookChip{display:none}
 .zoom{right:calc(var(--sar) + 120px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92)}
 .expo{left:calc(var(--sal) + 92px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92)}
 .wb{bottom:12px}
+#looksBtn,#flip{position:absolute}
+.zoom{right:calc(var(--sar) + 112px)}.expo{left:calc(var(--sal) + 84px)}
 .bar{left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px);top:16px;bottom:16px;height:auto;display:block;pointer-events:none}
 .bar>*{position:absolute;pointer-events:auto}
-#lib{left:0;bottom:0}#flip{left:0;top:50%;margin-top:-22px}
-#photo{right:14px;top:0}#rec{right:0;top:50%;margin-top:-36px}#looksBtn{right:14px;bottom:0}
+#lib{left:0;bottom:0}#flip{left:0;top:50%;margin-top:-20px}
+#photo{right:12px;top:0}#rec{right:0;top:50%;margin-top:-32px}#looksBtn{right:12px;bottom:0}
 .sheet{right:auto;top:0;width:360px;max-height:none;border-radius:0 24px 24px 0;padding-left:calc(var(--sal) + 16px);transform:translateX(-105%)}
 }
 </style>
@@ -163,10 +204,11 @@ input[type=color]{width:56px;height:44px;padding:0;border:0;border-radius:var(--
 <button id="emode" class="mat" aria-label="Exposure is automatic. Tap to lock it.">Auto</button>
 </div>
 
-<div class="wb">
+<div class="wb mat">
 <div id="wbList" class="mat wbl"></div>
-<button id="wbBtn" class="mat" aria-expanded="false" aria-label="White balance: Auto. Tap to choose a preset."><span id="wbIc"></span><span id="wbName">Auto</span></button>
-<div class="mat wbs">
+<button id="wbBtn" aria-expanded="false" aria-label="White balance: Auto. Tap to choose a preset."><span id="wbIc"></span><span id="wbName" hidden>Auto</span></button>
+<span class="wbd"></span>
+<div class="wbs">
 <label class="wr"><span>Temp</span><input id="wbK" type="range" min="2500" max="9000" step="100" value="5500"><b id="wbKv">5500K</b></label>
 <label class="wr"><span>Tint</span><input id="wbT" type="range" min="-100" max="100" step="1" value="0"><b id="wbTv">0</b></label>
 </div>
@@ -351,9 +393,9 @@ function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.cla
 const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',dig);
 $('read').textContent=(x<10?x.toFixed(1):x<1000?Math.round(x):(x/1000).toFixed(1)+'k')+'×'}
 $('mode').onclick=()=>{if(mode==='lens'){lens=activeLens();mode='digital'}else mode='lens';const d=mode==='digital';$('mode').textContent=d?'Digital':'Lens';$('mode').classList.toggle('dig',d);$('mode').setAttribute('aria-label','Zoom mode: '+mode+'. Switch to '+(d?'lens':'digital')+' zoom');toast(d?'Digital zoom: stays on the '+String(lens).replace('0.','.')+' lens':'Lens zoom: moves through the lenses, then digital');zoomUI()};
-const sl=$('slider'),TRAVEL=56;
-function setDefl(d){defl=Math.max(-1,Math.min(1,d));$('knob').style.transform='translateY('+(-defl*TRAVEL)+'px)';const f=$('fill'),hgt=Math.abs(defl)*TRAVEL;f.style.height=hgt+'px';f.style.top=(defl>0?100-hgt:100)+'px'}
-function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((r.top+r.height/2-e.clientY)/(TRAVEL*r.height/200))}
+const sl=$('slider'),TRAVEL=52;
+function setDefl(d){defl=Math.max(-1,Math.min(1,d));$('knob').style.transform='translateY('+(-defl*TRAVEL)+'px)';const f=$('fill'),hgt=Math.abs(defl)*TRAVEL;f.style.height=hgt+'px';f.style.top=(defl>0?88-hgt:88)+'px'}
+function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((r.top+r.height/2-e.clientY)/(TRAVEL*r.height/176))}
 sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);sl.classList.add('drag');fromPointer(e)});
 sl.addEventListener('pointermove',e=>{if(sl.classList.contains('drag'))fromPointer(e)});
 const rel=()=>{sl.classList.remove('drag');setDefl(0)};
@@ -367,7 +409,7 @@ if(vel!==0){const min=mode==='digital'?lens:.5;let nx=x*Math.pow(2,vel*dt);if(nx
 /* ---------- exposure: stays where it is placed ---------- */
 let ev=0,evLock=true;const es=$('eslider');
 function evUI(){$('eknob').style.transform='translateY('+(-ev/2*TRAVEL)+'px)';$('ev').textContent=evLock?(ev>0?'+':'')+ev.toFixed(1):'Auto';$('ev').classList.toggle('lock',evLock);const m=$('emode');m.textContent=evLock?'Locked':'Auto';m.classList.toggle('lock',evLock);m.setAttribute('aria-label',evLock?'Exposure is locked. Tap for automatic.':'Exposure is automatic. Tap to lock it.')}
-function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/(TRAVEL*r.height/200)))*20)/10;evLock=true;evUI()}
+function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/(TRAVEL*r.height/176)))*20)/10;evLock=true;evUI()}
 let ed=false;es.addEventListener('pointerdown',e=>{es.setPointerCapture(e.pointerId);ed=true;evPtr(e)});
 es.addEventListener('pointermove',e=>{if(ed)evPtr(e)});es.addEventListener('pointerup',()=>ed=false);es.addEventListener('pointercancel',()=>ed=false);
 es.addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
@@ -483,6 +525,11 @@ $('lib').onclick=()=>{const it=recOn?lastPhoto:(last||lastPhoto);if(!it){toast('
 $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textContent=''};
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
+/* ---------- full screen ---------- */
+if(!framed){const goFS=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const pr=f.call(d,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}};
+document.addEventListener('pointerup',goFS,{once:true});
+const ios=/iPhone|iPod/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let told=false;try{told=localStorage.getItem('filmcam.fs')==='1'}catch(e){}
+if(ios&&!alone&&!told){setTimeout(()=>{const t=$('toast');t.textContent='For full screen: tap Share, then Add to Home Screen, and open it from there.';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000);try{localStorage.setItem('filmcam.fs','1')}catch(e){}},2500)}}
 /* ---------- start ---------- */
 buildStocks();buildChips();buildCtls();zoomUI();evUI();wbUI();
 window.addEventListener('resize',()=>{first=true});
