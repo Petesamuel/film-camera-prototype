@@ -127,6 +127,14 @@ input[type=color]{width:56px;height:44px;padding:0;border:0;border-radius:var(--
 #toast{position:absolute;left:50%;top:calc(var(--sat) + 68px);transform:translateX(-50%);max-width:80%;padding:8px 16px;border-radius:var(--r);font-size:13px;line-height:18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
 #toast.show{opacity:1}
 
+/* side controls tuck away and pop back in */
+.zoom,.expo{transform:translateX(var(--tx,0px));transition:transform .5s cubic-bezier(.3,1.45,.45,1),opacity .25s}
+.expo.tuck{--tx:-300px;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.5,0,.8,.4),opacity .3s}
+.zoom.tuck{--tx:300px;opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.5,0,.8,.4),opacity .3s}
+.edge{position:absolute;top:88px;bottom:calc(var(--sab) + 150px);width:26px;display:grid;place-items:center;touch-action:none}
+.edge.l{left:0}.edge.r{right:0}
+.edge i{width:4px;height:44px;border-radius:2px;background:rgba(255,255,255,.55);box-shadow:0 0 6px rgba(0,0,0,.4);transition:opacity .3s,transform .4s cubic-bezier(.3,1.45,.45,1)}
+.edge.off i{opacity:0;transform:scaleY(.4)}
 /* compact pass: lighter outlines, smaller controls, 44px touch areas kept with ::after */
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:28px;--trk:rgba(255,255,255,.3)}
 input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:2px;background:var(--trk)}
@@ -148,7 +156,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #fill{left:25px}
 #slider{font-size:11px}#slider .t{top:9px}#slider .w{bottom:9px}
 #mode,#emode{width:52px;height:32px;font-size:11px;letter-spacing:.02em;text-transform:uppercase}
-.lens{right:60px;height:auto;flex-direction:column}.lens button{width:40px;height:36px}.lens span{width:30px;height:30px}
+.lens{right:60px;height:auto;flex-direction:column}.lens button{width:38px;height:36px}.lens span{width:30px;height:30px}
 .lrow{display:flex}.erow{display:flex;border-top:1px solid rgba(255,255,255,.16)}
 .erow button{flex:1;width:auto;font-size:11px}.erow span{width:auto;height:26px;padding:0 6px}
 #eknob svg{width:16px;height:16px}
@@ -176,9 +184,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 @media (orientation:landscape) and (max-height:540px){
 .top{top:16px;left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px)}
 #lookChip{display:none}
-.zoom{right:calc(var(--sar) + 120px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92)}
-.expo{left:calc(var(--sal) + 92px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92)}
+.zoom{right:calc(var(--sar) + 120px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92) translateX(var(--tx,0px))}
+.expo{left:calc(var(--sal) + 92px);bottom:auto;top:50%;transform:translateY(-50%) scale(.92) translateX(var(--tx,0px))}
 .wb{bottom:12px}
+.edge{top:70px;bottom:70px;width:20px}
 #looksBtn,#flip{position:absolute}
 .zoom{right:calc(var(--sar) + 112px)}.expo{left:calc(var(--sal) + 84px)}
 .bar{left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px);top:16px;bottom:16px;height:auto;display:block;pointer-events:none}
@@ -195,10 +204,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div id="focus"></div>
 <div id="flash"></div>
 
+<button class="edge l off" id="eL" aria-label="Show exposure controls"><i></i></button>
+<button class="edge r off" id="eR" aria-label="Show zoom controls"><i></i></button>
 <div class="top">
 <button id="srcBtn" class="ic mat" aria-label="Source and settings"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="19" cy="12" r="1.75"/></svg></button>
 <div class="timer mat"><span id="dot"></span><span id="time">00:00:00</span></div>
-<button id="lookChip" class="mat">Sunmatic 8</button>
+<button id="lookChip" class="mat">Clean</button>
 </div>
 
 <div class="zoom">
@@ -276,30 +287,26 @@ const gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false,alpha
 /* ---------- parameters and stocks ---------- */
 const STOCKS={
 'Clean':{strength:0,temp:0,fade:0,sat:1,contrast:1,grain:0,grainSize:1.5,dust:0,scratch:0,hal:0,bloom:0,fps:30,blurAmt:0,vig:0,ca:0,weave:0,flick:0,tape:0,tS:[0,0,0],tH:[1,1,1],sw:'linear-gradient(180deg,#5b7fb8,#f0b27a 62%,#3a3340 62%)'},
-'Sunmatic 8':{strength:1,temp:.35,fade:.3,sat:1.15,contrast:1.05,grain:.6,grainSize:2.6,dust:.5,scratch:.3,hal:.5,bloom:.3,fps:18,blurAmt:.35,vig:.6,ca:.3,weave:.5,flick:.4,tape:0,tS:[.04,.02,0],tH:[1,.95,.82],sw:'linear-gradient(180deg,#27335c,#e58a5c 62%,#3b2a33 62%)'},
+'Everyday 35':{gtype:1,gInt:.22,strength:.6,temp:.08,fade:.06,sat:1.04,contrast:1.08,grain:.18,grainSize:1.4,dust:0,scratch:0,hal:.2,bloom:.12,fps:24,blurAmt:.15,vig:.12,ca:.04,weave:0,flick:0,tape:0,tS:[0,.015,.02],tH:[1,.975,.93],sw:'linear-gradient(180deg,#3f6f86,#f0a868 62%,#2a2a30 62%)'},
+'Sunmatic 8':{gtype:2,strength:1,temp:.35,fade:.3,sat:1.15,contrast:1.05,grain:.6,grainSize:2.6,dust:.5,scratch:.3,hal:.5,bloom:.3,fps:18,blurAmt:.35,vig:.6,ca:.3,weave:.5,flick:.4,tape:0,tS:[.04,.02,0],tH:[1,.95,.82],sw:'linear-gradient(180deg,#27335c,#e58a5c 62%,#3b2a33 62%)'},
 'Newsreel 16':{strength:1,temp:.1,fade:.15,sat:.95,contrast:1.1,grain:.4,grainSize:1.8,dust:.25,scratch:.1,hal:.35,bloom:.2,fps:24,blurAmt:.35,vig:.35,ca:.15,weave:.2,flick:.15,tape:0,tS:[0,.02,.02],tH:[1,.98,.9],sw:'linear-gradient(180deg,#3d4a4a,#c9a36a 62%,#2e2a22 62%)'},
-'Matinee 35':{gInt:.4,strength:1,temp:.15,fade:.05,sat:1.1,contrast:1.15,grain:.2,grainSize:1.2,dust:.05,scratch:0,hal:.6,bloom:.35,fps:24,blurAmt:.35,vig:.25,ca:.08,weave:.05,flick:.05,tape:0,tS:[0,.03,.05],tH:[1,.94,.84],sw:'linear-gradient(180deg,#1d3a4a,#d98a4e 62%,#10222b 62%)'},
-'Nightdrift 12':{gInt:.35,gS:'#0f5a4a',gH:'#ffd36b',strength:1,temp:-.1,fade:.1,sat:1.3,contrast:1.2,grain:.45,grainSize:1.8,dust:.05,scratch:0,hal:.5,bloom:.4,fps:12,blurAmt:1,vig:.4,ca:.2,weave:.05,flick:.1,tape:0,tS:[0,.05,.04],tH:[.95,1,.9],sw:'linear-gradient(180deg,#0f3b3a,#e0c060 62%,#0b2424 62%)'},
-'Playback 94':{strength:1,temp:0,fade:.2,sat:.8,contrast:.95,grain:.15,grainSize:1.5,dust:0,scratch:0,hal:0,bloom:.3,fps:30,blurAmt:.35,vig:.1,ca:.5,weave:0,flick:0,tape:.8,tS:[.03,.02,.05],tH:[.97,.97,1],sw:'linear-gradient(180deg,#4a3f66,#c77a9a 62%,#2b2440 62%)'}
+'Matinee 35':{gtype:1,gInt:.4,strength:1,temp:.15,fade:.05,sat:1.1,contrast:1.15,grain:.2,grainSize:1.2,dust:.05,scratch:0,hal:.6,bloom:.35,fps:24,blurAmt:.35,vig:.25,ca:.08,weave:.05,flick:.05,tape:0,tS:[0,.03,.05],tH:[1,.94,.84],sw:'linear-gradient(180deg,#1d3a4a,#d98a4e 62%,#10222b 62%)'},
+'Nightdrift 12':{gtype:1,gInt:.35,gS:'#0f5a4a',gH:'#ffd36b',strength:1,temp:-.1,fade:.1,sat:1.3,contrast:1.2,grain:.45,grainSize:1.8,dust:.05,scratch:0,hal:.5,bloom:.4,fps:12,blurAmt:1,vig:.4,ca:.2,weave:.05,flick:.1,tape:0,tS:[0,.05,.04],tH:[.95,1,.9],sw:'linear-gradient(180deg,#0f3b3a,#e0c060 62%,#0b2424 62%)'},
+'Playback 94':{gtype:3,strength:1,temp:0,fade:.2,sat:.8,contrast:.95,grain:.15,grainSize:1.5,dust:0,scratch:0,hal:0,bloom:.3,fps:30,blurAmt:.35,vig:.1,ca:.5,weave:0,flick:0,tape:.8,tS:[.03,.02,.05],tH:[.97,.97,1],sw:'linear-gradient(180deg,#4a3f66,#c77a9a 62%,#2b2440 62%)'}
 };
 const P={fish:0,circ:0,filter:0,fstr:1,duoA:'#1b1f4b',duoB:'#ffb36b'};
-let stock='Sunmatic 8';
+let stock='Clean';
 
 const FILTERS=['None','B&W','Negative','Infrared','Sepia','Cyanotype','Bleach','Duotone'];
 const DUOS=[['Dusk','#1b1f4b','#ffb36b'],['Moss','#0b3d2e','#f5e6a8'],['Rose','#3a0d3d','#ff8fa3'],['Ice','#101018','#4fd1ff'],['Ember','#4a0f0f','#ffe08a']];
 const GRADES=[['Orange & Teal','#1f6f78','#ff9a3c'],['Green & Purple','#5b2a86','#9be36a'],['Blue & Yellow','#24408e','#ffd75e'],['Magenta & Green','#1f6b3a','#ff7ad1'],['Red & Cyan','#0f7c8c','#ff5a4a'],['Warm & Cool','#2c3e73','#ffc48a']];
-const BASE={gex:0,hi:0,sh:0,wh:0,bl:0,tint:0,gInt:0,gS:'#1f6f78',gH:'#ff9a3c'};
+const BASE={gtype:0,gex:0,hi:0,sh:0,wh:0,bl:0,tint:0,gInt:0,gS:'#1f6f78',gH:'#ff9a3c'};
 Object.assign(P,BASE,STOCKS[stock]);
 const LAYERS=[
 {name:'Exposure',ctl:[['contrast','Contrast',.5,1.5],['hi','Highlights',-1,1],['sh','Shadows',-1,1],['wh','Whites',-1,1],['bl','Blacks',-1,1]]},
-{name:'Grading',pair:'grade',ctl:[['gInt','Intensity',0,1],['sat','Saturation',0,2],['strength','Film stock color',0,1],['fade','Fade',0,1]]},
-{name:'Grain',ctl:[['grain','Amount',0,1],['grainSize','Size',1,4]]},
-{name:'Dust',ctl:[['dust','Specks',0,1],['scratch','Scratches',0,1]]},
-{name:'Glow',ctl:[['hal','Halation',0,1],['bloom','Bloom',0,1]]},
-{name:'Motion',pick:[['fps','Frame rate',[12,18,24,30,60],v=>v+' fps']],ctl:[['blurAmt','Motion blur',0,1]]},
-{name:'Fisheye',ctl:[['fish','Amount',0,1]],tog:[['circ','Circular frame']]},
-{name:'Filter',pick:[['filter','Filter',FILTERS]],ctl:[['fstr','Strength',0,1]],pair:'duo'},
-{name:'Lens',ctl:[['vig','Vignette',0,1],['ca','Color fringing',0,1],['weave','Gate weave',0,1],['flick','Flicker',0,1],['tape','Tape wear',0,1]]}
+{name:'Grading',pair:'grade',ctl:[['gInt','Intensity',0,1],['sat','Saturation',0,2],['strength','Film stock color',0,1],['fade','Fade',0,1]],filters:true},
+{name:'Texture',pick:[['gtype','Grain type',['Film','Color film','Coarse','Digital']]],ctl:[['grain','Grain amount',0,1],['grainSize','Grain size',1,4],['dust','Dust and specks',0,1],['scratch','Scratches',0,1]]},
+{name:'Effects',ctl:[['hal','Halation',0,1],['bloom','Bloom',0,1],['ca','Color fringing',0,1],['vig','Vignette',0,1],['weave','Gate weave',0,1],['flick','Flicker',0,1],['tape','Tape wear',0,1]]}
 ];
 let layer=0;
 const Q={res:2,log:0,bits:0,codec:1,shut:0,stab:1},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
@@ -314,9 +321,11 @@ vec3 c=texture2D(src,uv).rgb*ex;c.r*=1.+wt*.2;c.b*=1.-wt*.2;c.g*=1.-wi*.14;if(uv
 if(circ>.5&&fish>.01)c*=smoothstep(1.,.97,sqrt(r2));
 gl_FragColor=vec4(mix(texture2D(prev,v).rgb,c,alpha),1.);}`;
 const FS2=`precision highp float;varying vec2 v;uniform sampler2D tex;uniform vec2 res,wv;
-uniform float seed,str,temp,fade,sat,con,grain,gsize,dust,scr,hal,bloom,vig,ca,flick,tape,fstr,lg,gex,hi,sh,wh,bl,tint,gi;uniform int filt;uniform vec3 tS,tH,dA,dB,gS,gH;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+uniform float seed,str,temp,fade,sat,con,grain,gsize,dust,scr,hal,bloom,vig,ca,flick,tape,fstr,lg,gex,hi,sh,wh,bl,tint,gi;uniform int filt,gt;uniform vec3 tS,tH,dA,dB,gS,gH;
+float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float gr(vec2 p,float s){float clump=.7+.6*vn(p*.35+s*1.3+11.);return ((vn(p+s)-.5)*.5+(vn(p*2.1+s*1.7+31.)-.5)*.9+(vn(p*4.3+s*2.3+57.)-.5)*.7)*clump;}
 void main(){if(lg>.5){vec3 b=texture2D(tex,v).rgb;b=log2(1.+b*15.)/4.;b=b*.82+.07;float bl=L(b);gl_FragColor=vec4(mix(vec3(bl),b,.65),1.);return;}
 vec2 uv=v+wv;
 if(tape>0.){float ln=floor(uv.y*res.y/3.);uv.x+=(h(vec2(ln,seed))-.5)*.004*tape;}
@@ -339,7 +348,11 @@ else if(filt==5)f=mix(vec3(.02,.1,.25),vec3(.85,.95,1.),l);
 else if(filt==6){f=mix(c,vec3(l),.6);f=(f-.5)*1.35+.5;}
 else if(filt==7)f=mix(dA,dB,smoothstep(.05,.95,l));
 c=mix(c,f,fstr);
-vec2 gp=floor(gl_FragCoord.xy/gsize);float n=h(gp+seed*17.13)-.5;l=clamp(L(c),0.,1.);c+=n*grain*.2*(.35+2.6*l*(1.-l));
+l=clamp(L(c),0.,1.);vec2 gp=gl_FragCoord.xy/gsize;float sd=fract(seed*.61803)*61.+seed*.37;vec3 n3;
+float w=mix(1.,.3,smoothstep(.5,1.,l))*(.5+.5*smoothstep(0.,.1,l));
+if(gt==3){vec2 q=floor(gl_FragCoord.xy);n3=vec3(h(q+sd)-.5)*.8+(vec3(vn(gp*.5+sd),vn(gp*.5+sd+9.),vn(gp*.5+sd+21.))-.5)*1.1;w=1.15-l;}
+else{float k=gt==2?.5:1.;float m=gr(gp*k,sd);n3=vec3(m);if(gt==1)n3=mix(n3,vec3(gr(gp*k+19.,sd+5.),gr(gp*k+83.,sd+7.),gr(gp*k+47.,sd+11.)),.8);n3*=gt==2?1.7:1.35;}
+c+=n3*grain*w*.16+c*n3*grain*w*.3;
 float asp=res.x/res.y;vec2 fc=uv*vec2(asp,1.);
 for(int i=0;i<4;i++){float fi=float(i);float on=step(1.-dust*.6,h(vec2(seed*1.7,fi*9.1)));
 vec2 sp=vec2(h(vec2(seed,fi+1.))*asp,h(vec2(fi+3.,seed)));float sz=.002+.006*h(vec2(seed+fi,7.));
@@ -388,26 +401,27 @@ let canLive=false;if(!framed&&navigator.mediaDevices&&navigator.mediaDevices.get
 cv.addEventListener('click',()=>{if(source!=='demo'&&vid.paused)vid.play().catch(()=>{})});
 
 /* ---------- zoom ---------- */
-const LENSES=[.5,1,2,5];
+const LENSES=[.25,.5,1,2,5];const FE='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-4 3-4 14 0 17M12 3.5c4 3 4 14 0 17M3.5 12h17"/></svg>';
+const zmin=()=>mode==='digital'?(lens<=.5?.25:lens):.25;const lname=l=>l===.25?'fisheye':String(l).replace('0.','.');
 let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
 const EASE=[['Quick',.06],['Smooth',.25],['Glide',.7]];
 const lensEl=$('lens');
-LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI();lensOpen(false)};lensEl.appendChild(b)});
+LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI();lensOpen(false)};lensEl.appendChild(b)});
 let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
 const rd=$('read');let rdS=null,rdMoved=false;
 rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
 rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;if(!rdMoved){rdMoved=true;lensOpen(true)}
-const min=mode==='digital'?lens:.5;x=Math.min(100000,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoomUI()});
+const min=zmin();x=Math.min(100000,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoomUI()});
 rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!$('lensPop').classList.contains('open'));rdS=null});
 rd.addEventListener('pointercancel',()=>{rdS=null});
 rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
 EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('ease').appendChild(b)});
 function easeUI(){[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
-function activeLens(){if(mode==='digital')return lens;let a=.5;for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
+function activeLens(){if(mode==='digital')return lens;let a=.25;for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
 function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.classList.toggle('on',LENSES[i]===a));
 const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',dig);
 $('read').textContent=(x<10?x.toFixed(1):x<1000?Math.round(x):(x/1000).toFixed(1)+'k')+'×'}
-$('mode').onclick=()=>{if(mode==='lens'){lens=activeLens();mode='digital'}else mode='lens';const d=mode==='digital';$('mode').textContent=d?'Digital':'Lens';$('mode').classList.toggle('dig',d);$('mode').setAttribute('aria-label','Zoom mode: '+mode+'. Switch to '+(d?'lens':'digital')+' zoom');toast(d?'Digital zoom: stays on the '+String(lens).replace('0.','.')+' lens':'Lens zoom: moves through the lenses, then digital');zoomUI()};
+$('mode').onclick=()=>{if(mode==='lens'){lens=activeLens();mode='digital'}else mode='lens';const d=mode==='digital';$('mode').textContent=d?'Digital':'Lens';$('mode').classList.toggle('dig',d);$('mode').setAttribute('aria-label','Zoom mode: '+mode+'. Switch to '+(d?'lens':'digital')+' zoom');toast(d?'Digital zoom: stays on the '+lname(lens)+' lens':'Lens zoom: moves through the lenses, then digital');zoomUI()};
 const sl=$('slider'),TRAVEL=52;
 function setDefl(d){defl=Math.max(-1,Math.min(1,d));$('knob').style.transform='translateY('+(-defl*TRAVEL)+'px)';const f=$('fill'),hgt=Math.abs(defl)*TRAVEL;f.style.height=hgt+'px';f.style.top=(defl>0?88-hgt:88)+'px'}
 function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((r.top+r.height/2-e.clientY)/(TRAVEL*r.height/176))}
@@ -419,10 +433,10 @@ sl.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5)
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
 function physics(dt){const m=Math.abs(defl);const target=m<.06||Q.log?0:Math.sign(defl)*.2*Math.pow(30,(m-.06)/.94);
 vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
-if(vel!==0){const min=mode==='digital'?lens:.5;let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;x=Math.min(nx,100000);zoomUI()}}
+if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;x=Math.min(nx,100000);zoomUI()}}
 
 /* ---------- exposure: stays where it is placed ---------- */
-let ev=0,evLock=true;const es=$('eslider');
+let ev=0,evLock=false;const es=$('eslider');
 function evUI(){$('eknob').style.transform='translateY('+(-ev/2*TRAVEL)+'px)';$('ev').textContent=evLock?(ev>0?'+':'')+ev.toFixed(1):'Auto';$('ev').classList.toggle('lock',evLock);const m=$('emode');m.textContent=evLock?'Locked':'Auto';m.classList.toggle('lock',evLock);m.setAttribute('aria-label',evLock?'Exposure is locked. Tap for automatic.':'Exposure is automatic. Tap to lock it.')}
 function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,(r.top+r.height/2-e.clientY)/(TRAVEL*r.height/176)))*20)/10;evLock=true;evUI()}
 let ed=false;es.addEventListener('pointerdown',e=>{es.setPointerCapture(e.pointerId);ed=true;evPtr(e)});
@@ -440,12 +454,24 @@ WBP.forEach(p=>{const b=document.createElement('button'),i=document.createElemen
 $('wbBtn').onclick=()=>wbOpen(!$('wbPanel').classList.contains('open'));
 $('wbK').oninput=e=>{WB.k=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};$('wbT').oninput=e=>{WB.tint=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};
 /* ---------- tap the picture: focus and exposure together at that point (for now) ---------- */
-cv.addEventListener('click',e=>{const busy=$('tray').classList.contains('open')||$('src').classList.contains('open')||$('lensPop').classList.contains('open')||$('wbPanel').classList.contains('open');closeSheets();lensOpen(false);wbOpen(false);if(busy||!glOK)return;
+cv.addEventListener('click',e=>{const busy=$('tray').classList.contains('open')||$('src').classList.contains('open')||$('lensPop').classList.contains('open')||$('wbPanel').classList.contains('open');closeSheets();lensOpen(false);wbOpen(false);if(swiped){swiped=false;return}if(busy||!glOK)return;
 const f=$('focus');f.className='';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';void f.offsetWidth;f.className='on';clearTimeout(f._t);f._t=setTimeout(()=>f.className='rest',1200);
 const r=cv.getBoundingClientRect(),gx=Math.round((e.clientX-r.left)/r.width*cv.width),gy=Math.round((1-(e.clientY-r.top)/r.height)*cv.height),px=new Uint8Array(4*81);
 try{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(Math.max(0,gx-4),Math.max(0,gy-4),9,9,gl.RGBA,gl.UNSIGNED_BYTE,px);let L=0;for(let i=0;i<px.length;i+=4)L+=(.299*px[i]+.587*px[i+1]+.114*px[i+2])/255;L/=81;
-ev=Math.round(Math.max(-2,Math.min(2,ev+Math.log2(.45/Math.max(L,.03))*.8))*10)/10;evLock=true;evUI()}catch(_){}
+ev=Math.round(Math.max(-2,Math.min(2,ev+Math.log2(.45/Math.max(L,.03))*.8))*10)/10;evLock=true;evUI();show('expo',2200)}catch(_){}
 if(stream){const tr=stream.getVideoTracks()[0];try{tr.applyConstraints({advanced:[{pointsOfInterest:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}],focusMode:'single-shot'}]}).catch(()=>{})}catch(_){}}});
+
+/* ---------- side controls: pop in when called, tuck away when idle ---------- */
+const SIDE={expo:{el:document.querySelector('.expo'),edge:$('eL'),t:0,busy:()=>ed},zoom:{el:document.querySelector('.zoom'),edge:$('eR'),t:0,busy:()=>sl.classList.contains('drag')||!!rdS||Math.abs(vel)>.01||$('lensPop').classList.contains('open')}};
+function arm(k,ms){const o=SIDE[k];clearTimeout(o.t);o.t=setTimeout(()=>{if(o.busy()){arm(k,1200);return}o.el.classList.add('tuck');o.edge.classList.remove('off');if(k==='zoom')lensOpen(false)},ms||3500)}
+function show(k,ms){const o=SIDE[k];o.el.classList.remove('tuck');o.edge.classList.add('off');arm(k,ms)}
+function tuck(k){const o=SIDE[k];clearTimeout(o.t);if(o.busy())return;o.el.classList.add('tuck');o.edge.classList.remove('off');if(k==='zoom')lensOpen(false)}
+for(const k in SIDE){const o=SIDE[k];for(const evn of ['pointerdown','pointermove','pointerup','click','keydown'])o.el.addEventListener(evn,()=>arm(k));o.edge.addEventListener('pointerdown',()=>show(k))}
+let swS=null,swiped=false;
+cv.addEventListener('pointerdown',e=>{swS={x:e.clientX,y:e.clientY};swiped=false});
+cv.addEventListener('pointermove',e=>{if(!swS)return;const dx=e.clientX-swS.x,dy=e.clientY-swS.y;if(Math.abs(dx)<32||Math.abs(dx)<2*Math.abs(dy))return;const w=cv.getBoundingClientRect().width;
+if(swS.x<w*.5){dx>0?show('expo'):tuck('expo')}else{dx<0?show('zoom'):tuck('zoom')}swiped=true;swS=null});
+cv.addEventListener('pointerup',()=>{swS=null});cv.addEventListener('pointercancel',()=>{swS=null});
 
 /* ---------- render loop ---------- */
 let lastT=0,acc=0,frame=0,t0=performance.now();
@@ -454,13 +480,13 @@ if(source==='demo')drawDemo((performance.now()-t0)/1000);else{if(vid.readyState<
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el)}catch(e){return}
 const W=cv.width,H=cv.height,wi=1-ri;gl.viewport(0,0,W,H);
 gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[wi].f);gl.useProgram(p1);gl.uniform1i(U(p1,'src'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fbo[ri].t);gl.uniform1i(U(p1,'prev'),1);
-gl.uniform1f(U(p1,'zoom'),(Q.log?activeLens():x)/.5);gl.uniform1f(U(p1,'fish'),Q.log?0:P.fish);gl.uniform1f(U(p1,'circ'),P.circ);gl.uniform1f(U(p1,'alpha'),first?1:Math.pow(.1,P.blurAmt));gl.uniform1f(U(p1,'sa'),sw/shh);gl.uniform1f(U(p1,'oa'),W/H);gl.uniform1f(U(p1,'mirror'),mirror);gl.uniform1f(U(p1,'ex'),Math.pow(2,ev));gl.uniform1f(U(p1,'wt'),Math.max(-1,Math.min(1,(WB.k-5500)/3500)));gl.uniform1f(U(p1,'wi'),WB.tint/100);
+gl.uniform1f(U(p1,'zoom'),Math.max(.5,Q.log?activeLens():x)/.5);gl.uniform1f(U(p1,'fish'),Q.log?0:Math.max(0,Math.min(1,(.5-x)/.25)));gl.uniform1f(U(p1,'circ'),P.circ);gl.uniform1f(U(p1,'alpha'),first?1:Math.pow(.1,P.blurAmt));gl.uniform1f(U(p1,'sa'),sw/shh);gl.uniform1f(U(p1,'oa'),W/H);gl.uniform1f(U(p1,'mirror'),mirror);gl.uniform1f(U(p1,'ex'),Math.pow(2,ev));gl.uniform1f(U(p1,'wt'),Math.max(-1,Math.min(1,(WB.k-5500)/3500)));gl.uniform1f(U(p1,'wi'),WB.tint/100);
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4);first=false;ri=wi;
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(p2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo[ri].t);gl.uniform1i(U(p2,'tex'),0);
 frame=(frame+1)%997;const f=(n,v)=>gl.uniform1f(U(p2,n),v);
 gl.uniform2f(U(p2,'res'),W,H);gl.uniform2f(U(p2,'wv'),(Math.random()-.5)*.005*P.weave,(Math.random()-.5)*.005*P.weave);
 f('seed',frame);f('str',P.strength);f('temp',P.temp);f('fade',P.fade);f('sat',P.sat);f('con',P.contrast);f('grain',P.grain);f('gsize',Math.max(1,P.grainSize*W/1100));f('dust',P.dust);f('scr',P.scratch);f('hal',P.hal);f('bloom',P.bloom);f('vig',P.vig);f('ca',P.ca);f('flick',P.flick);f('tape',P.tape);f('fstr',P.fstr);f('gex',Math.pow(2,P.gex));f('hi',P.hi);f('sh',P.sh);f('wh',P.wh);f('bl',P.bl);f('tint',P.tint);f('gi',P.gInt);gl.uniform3fv(U(p2,'gS'),hex(P.gS));gl.uniform3fv(U(p2,'gH'),hex(P.gH));f('lg',Q.log);
-gl.uniform1i(U(p2,'filt'),P.filter);gl.uniform3fv(U(p2,'tS'),P.tS);gl.uniform3fv(U(p2,'tH'),P.tH);gl.uniform3fv(U(p2,'dA'),hex(P.duoA));gl.uniform3fv(U(p2,'dB'),hex(P.duoB));
+gl.uniform1i(U(p2,'filt'),P.filter);gl.uniform1i(U(p2,'gt'),P.gtype);gl.uniform3fv(U(p2,'tS'),P.tS);gl.uniform3fv(U(p2,'tH'),P.tH);gl.uniform3fv(U(p2,'dA'),hex(P.duoA));gl.uniform3fv(U(p2,'dB'),hex(P.duoB));
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 function loop(ts){const dt=Math.min(.1,(ts-lastT)/1000||0);lastT=ts;physics(dt);acc+=dt;const iv=1/P.fps;if(acc>=iv-.002){acc=acc%iv;draw()}if(recOn)tick();requestAnimationFrame(loop)}
 
@@ -486,39 +512,43 @@ $('dCancel').onclick=dlgClose;
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))dlgClose()});
 $('dDel').onclick=()=>{if(dIdx<0)return;const nm=SAVED[dIdx].name;SAVED.splice(dIdx,1);persist();if(stock==='@'+nm){stock='';$('lookChip').textContent=Q.log?'Log':'Custom'}dlgClose();buildStocks();toast('Look deleted')};
 $('dform').addEventListener('submit',e=>{e.preventDefault();let nm=$('dName').value.trim().slice(0,24)||vibe();
-if(dIdx>=0){SAVED[dIdx].name=nm}else{const lp=JSON.parse(JSON.stringify(P));delete lp.fps;delete lp.sw;SAVED.unshift({name:nm,p:lp})}
+if(dIdx>=0){SAVED[dIdx].name=nm}else{const lp=JSON.parse(JSON.stringify(P));delete lp.fps;delete lp.blurAmt;delete lp.fish;delete lp.circ;delete lp.sw;SAVED.unshift({name:nm,p:lp})}
 persist();stock='@'+nm;$('lookChip').textContent=Q.log?'Log':nm;dlgClose();buildStocks();toast(dIdx>=0?'Look renamed':'Look saved')});
 function buildStocks(){const box=$('stocks');box.textContent='';
 const add=el('button','stock add');const ai=el('i');ai.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';add.append(ai,el('span','','Save look'));add.setAttribute('aria-label','Save the current look');add.onclick=()=>dlgOpen(-1);box.appendChild(add);
 SAVED.forEach((l,idx)=>{const on=stock==='@'+l.name;const b=el('button','stock'+(on?' on':''));const i=el('i');i.style.background=swatch(l.p);b.append(i,el('span','',l.name));b.setAttribute('aria-label',l.name+(on?', saved look. Tap again to rename or delete.':', saved look'));b.onclick=()=>{if(stock==='@'+l.name){dlgOpen(idx);return}applyLook(l.p);stock='@'+l.name;$('lookChip').textContent=Q.log?'Log':l.name;buildStocks();buildCtls()};box.appendChild(b)});
 for(const n in STOCKS){const b=el('button','stock'+(n===stock?' on':''));const i=el('i');i.style.background=STOCKS[n].sw;b.append(i,el('span','',n));b.onclick=()=>{stock=n;const s=Object.assign({},BASE,STOCKS[n]);delete s.sw;Object.assign(P,s);$('lookChip').textContent=Q.log?'Log':n;first=true;buildStocks();buildCtls()};box.appendChild(b)}}
 function buildChips(){const box=$('chips');box.textContent='';LAYERS.forEach((L,i)=>{const b=el('button','pill'+(i===layer?' on':''),L.name);b.onclick=()=>{layer=i;buildChips();buildCtls()};box.appendChild(b)})}
-function buildCtls(){const box=$('ctls');box.textContent='';const L=LAYERS[layer];
-for(const [k,name,opts,fmt] of L.pick||[]){const c=el('div','ctl'),lab=el('div','lab');const isIdx=typeof opts[0]==='string';const show=()=>isIdx?opts[P[k]]:(fmt?fmt(P[k]):P[k]);const val=el('span','val',show());lab.append(el('span','',name),val);const r=el('div','rowx');
+function pickUI(box,k,name,opts,fmt){const c=el('div','ctl'),lab=el('div','lab');const isIdx=typeof opts[0]==='string';lab.append(el('span','',name),el('span','val',isIdx?opts[P[k]]:(fmt?fmt(P[k]):P[k])));const r=el('div','rowx');
 opts.forEach((o,i)=>{const v=isIdx?i:o;const b=el('button','pill'+(P[k]===v?' on':''),String(o));b.onclick=()=>{P[k]=v;buildCtls()};r.appendChild(b)});c.append(lab,r);box.appendChild(c)}
-if(L.pair==='grade')pairUI(box,'Color grade','gS','gH',GRADES,()=>{if(!P.gInt)P.gInt=.5});
-for(const [k,name,min,max] of L.ctl||[]){const c=el('div','ctl'),lab=el('div','lab');const id='r_'+k;const l=el('label','',name);l.htmlFor=id;const val=el('span','val');const fm=()=>val.textContent=Math.round((P[k]-(min<0?0:min))/(max-(min<0?0:min))*100)+(min<0?'':'%');lab.append(l,val);
+function sliderUI(box,k,name,min,max){const c=el('div','ctl'),lab=el('div','lab');const id='r_'+k;const l=el('label','',name);l.htmlFor=id;const val=el('span','val');const fm=()=>val.textContent=Math.round((P[k]-(min<0?0:min))/(max-(min<0?0:min))*100)+(min<0?'':'%');lab.append(l,val);
 const r=el('input');r.type='range';r.id=id;r.min=min;r.max=max;r.step=(max-min)/100;r.value=P[k];r.oninput=()=>{P[k]=+r.value;fm()};fm();c.append(lab,r);box.appendChild(c)}
-for(const [k,name] of L.tog||[]){const b=el('button','pill'+(P[k]?' on':''),name);b.setAttribute('aria-pressed',!!P[k]);b.style.alignSelf='flex-start';b.onclick=()=>{P[k]=P[k]?0:1;first=true;buildCtls()};box.appendChild(b)}
-if(L.pair==='duo')pairUI(box,'Duotone colors','duoA','duoB',DUOS,()=>{P.filter=7})}
+function buildCtls(){const box=$('ctls');box.textContent='';const L=LAYERS[layer];
+for(const a of L.pick||[])pickUI(box,...a);
+if(L.pair==='grade')pairUI(box,'Color grade','gS','gH',GRADES,()=>{if(!P.gInt)P.gInt=.5});
+for(const a of L.ctl||[])sliderUI(box,...a);
+if(L.filters){pickUI(box,'filter','Filter',FILTERS);if(P.filter>0)sliderUI(box,'fstr','Filter strength',0,1);if(P.filter===7)pairUI(box,'Duotone colors','duoA','duoB',DUOS,()=>{P.filter=7})}}
 function pairUI(box,title,kA,kB,combos,after){const c=el('div','ctl'),lab=el('div','lab');lab.append(el('span','',title));
 const r=el('div','rowx');r.style.alignItems='flex-start';
 for(const [k,nm] of [[kA,'Shadows'],[kB,'Highlights']]){const w=el('label','cp');const i=el('input');i.type='color';i.value=P[k];i.oninput=()=>{P[k]=i.value;after()};i.onchange=()=>buildCtls();w.append(i,el('span','',nm));r.appendChild(w)}
 const inv=el('button','pill','Invert');inv.setAttribute('aria-label','Invert: swap the shadow and highlight colors');inv.onclick=()=>{const t=P[kA];P[kA]=P[kB];P[kB]=t;after();buildCtls()};r.appendChild(inv);
 const r2=el('div','rowx');combos.forEach(d=>{const on=P[kA]===d[1]&&P[kB]===d[2],rev=P[kA]===d[2]&&P[kB]===d[1];const b=el('button','pill combo'+(on||rev?' on':''));const sw=el('i');sw.style.background='linear-gradient(135deg,'+d[1]+' 50%,'+d[2]+' 50%)';b.append(sw,el('span','',d[0]));b.onclick=()=>{P[kA]=d[1];P[kB]=d[2];after();buildCtls()};r2.appendChild(b)});
 c.append(lab,r,r2);box.appendChild(c)}
-function buildQual(){const box=$('qual');box.textContent='';
+function buildQual(){const box=$('qual');box.textContent='';const F=[12,18,24,30,60];
+const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=['Auto','45°','90°','180°','360°','Smear'],SHB=[.2,0,.08,.2,.45,1],T=['Off','Standard','Cinematic'];
+if(SHB[Q.shut]!==P.blurAmt){let bi=1;for(let i=1;i<6;i++)if(Math.abs(SHB[i]-P.blurAmt)<Math.abs(SHB[bi]-P.blurAmt))bi=i;Q.shut=bi}
+
 const pick=(name,opts,cur,show,set)=>{const c=el('div','ctl'),lab=el('div','lab');lab.append(el('span','',name),el('span','val',show));const r=el('div','rowx');opts.forEach((o,i)=>{const b=el('button','pill'+(i===cur?' on':''),String(o));b.onclick=()=>{set(i);buildQual();buildCtls()};r.appendChild(b)});c.append(lab,r);box.appendChild(c)};
-const F=[12,18,24,30,60];
 pick('Resolution',RES,Q.res,RES[Q.res],i=>{Q.res=i;if(i===3)toast('4K is heavy for a web test and may stutter')});
 pick('Frame rate',F,F.indexOf(P.fps),P.fps+' fps',i=>{P.fps=F[i]});
-const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=['Auto','360°','180°','90°','45°'],T=['Off','Standard','Cinematic'];
+pick('Shutter (motion blur)',S,Q.shut,S[Q.shut],i=>{Q.shut=i;P.blurAmt=SHB[i]});
+
 pick('Bit depth',B,Q.bits,B[Q.bits],i=>{Q.bits=i});
 pick('Format',C,Q.codec,C[Q.codec],i=>{Q.codec=i});
-pick('Shutter angle',S,Q.shut,S[Q.shut],i=>{Q.shut=i});
+
 pick('Stabilization',T,Q.stab,T[Q.stab],i=>{Q.stab=i});
 pick('Log',['Off','On'],Q.log,Q.log?'On':'Off',i=>{Q.log=i;first=true;document.body.classList.toggle('log',!!i);$('lookChip').textContent=i?'Log':(stockName()||'Custom');toast(i?'Log on: flat picture for grading. Looks, zoom and fisheye are off.':'Log off: looks and zoom are back')});
-box.appendChild(el('p','note','Bit depth, format, shutter angle and stabilization are real camera settings. They are saved here for the iPhone and Android apps. A web page cannot set them, so they do not change this test picture.'))}
+box.appendChild(el('p','note','Bit depth, format and stabilization are real camera settings. They are saved here for the iPhone and Android apps. A web page cannot set them, so they do not change this test picture.'))}
 function closeSheets(){$('tray').classList.remove('open');$('src').classList.remove('open');$('scrim').classList.remove('open')}
 $('scrim').onclick=()=>closeSheets();
 function srcUI(){$('sLive').hidden=!canLive||source==='live';$('sClip').hidden=source==='live';$('srcNote').hidden=source==='live'}
@@ -553,11 +583,11 @@ document.addEventListener('pointerup',goFS,{once:true});
 const ios=/iPhone|iPod/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let told=false;try{told=localStorage.getItem('filmcam.fs')==='1'}catch(e){}
 if(ios&&!alone&&!told){setTimeout(()=>{const t=$('toast');t.textContent='For full screen: tap Share, then Add to Home Screen, and open it from there.';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000);try{localStorage.setItem('filmcam.fs','1')}catch(e){}},2500)}}
 /* ---------- start ---------- */
-buildStocks();buildChips();buildCtls();zoomUI();easeUI();evUI();wbUI();
+buildStocks();buildChips();buildCtls();zoomUI();easeUI();evUI();wbUI();show('expo',3000);show('zoom',3000);
 window.addEventListener('resize',()=>{first=true});
 if(glOK){fit();requestAnimationFrame(loop);if(canLive)live();else setTimeout(()=>toast('Demo scene. Tap ··· to use your own clip.'),600)}
 else{const n=el('p','note','This browser could not start the graphics needed for live effects.');n.style.cssText='position:absolute;left:16px;right:16px;top:45%;text-align:center';$('app').appendChild(n)}
-window.__cam={P,Q,WB,get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
+window.__cam={P,Q,WB,show,get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
 </script>
 </body>
 </html>
