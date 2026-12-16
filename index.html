@@ -147,7 +147,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #fill{left:25px}
 #slider{font-size:11px}#slider .t{top:9px}#slider .w{bottom:9px}
 #mode,#emode{width:52px;height:32px;font-size:11px;letter-spacing:.02em;text-transform:uppercase}
-.lens{right:60px;height:36px}.lens button{width:40px;height:36px}.lens span{width:30px;height:30px}
+.lens{right:60px;height:auto;flex-direction:column}.lens button{width:40px;height:36px}.lens span{width:30px;height:30px}
+.lrow{display:flex}.erow{display:flex;border-top:1px solid rgba(255,255,255,.16)}
+.erow button{flex:1;width:auto;font-size:11px}.erow span{width:auto;height:26px;padding:0 6px}
 #eknob svg{width:16px;height:16px}
 .bar{height:64px}
 #rec{width:64px;height:64px;border-width:3px}#rec i{width:50px;height:50px}.recording #rec i{width:24px;height:24px;border-radius:6px}
@@ -195,7 +197,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 </div>
 
 <div class="zoom">
-<div class="rw"><div class="lens mat" id="lens"></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
+<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
 <button id="slider" class="mat" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster.">
 <span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"></span><span class="w">W</span>
 </button>
@@ -373,7 +375,7 @@ $('sDemo').onclick=()=>{vid.pause();setSource('demo');closeSheets()};
 $('sClip').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;setSource('clip');vid.src=URL.createObjectURL(f);vid.play().catch(()=>toast('Tap the picture to start the clip'));closeSheets();toast('Clip loaded. It loops while you test.')};
 async function live(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});setSourceLive()}catch(err){toast('The live camera is not available here. Use a clip instead.')}}
-function setSourceLive(){const s=stream;stream=null;setSource('live');stream=s;vid.removeAttribute('src');vid.srcObject=s;vid.play();mirror=facing==='user'?1:0;closeSheets()}
+function setSourceLive(){const s=stream;stream=null;setSource('live');stream=s;vid.removeAttribute('src');vid.srcObject=s;vid.play();try{s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(_){}mirror=facing==='user'?1:0;closeSheets()}
 $('sLive').onclick=live;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';live()};
 let framed=true;try{framed=window.top!==window.self}catch(e){}
@@ -382,17 +384,20 @@ cv.addEventListener('click',()=>{if(source!=='demo'&&vid.paused)vid.play().catch
 
 /* ---------- zoom ---------- */
 const LENSES=[.5,1,2,5];
-let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false;
+let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
+const EASE=[['Quick',.06],['Smooth',.25],['Glide',.7]];
 const lensEl=$('lens');
 LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI();lensOpen(false)};lensEl.appendChild(b)});
-let lt;function lensOpen(o){clearTimeout(lt);lensEl.classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
+let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
 const rd=$('read');let rdS=null,rdMoved=false;
 rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
 rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;if(!rdMoved){rdMoved=true;lensOpen(true)}
 const min=mode==='digital'?lens:.5;x=Math.min(100000,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoomUI()});
-rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!lensEl.classList.contains('open'));rdS=null});
+rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!$('lensPop').classList.contains('open'));rdS=null});
 rd.addEventListener('pointercancel',()=>{rdS=null});
-rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!lensEl.classList.contains('open'));e.preventDefault()}});
+rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
+EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('ease').appendChild(b)});
+function easeUI(){[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
 function activeLens(){if(mode==='digital')return lens;let a=.5;for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
 function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.classList.toggle('on',LENSES[i]===a));
 const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',dig);
@@ -408,7 +413,7 @@ sl.addEventListener('pointerup',rel);sl.addEventListener('pointercancel',rel);
 sl.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5);e.preventDefault()}if(e.key==='ArrowDown'){setDefl(e.shiftKey?-1:-.5);e.preventDefault()}});
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
 function physics(dt){const m=Math.abs(defl);const target=m<.06||Q.log?0:Math.sign(defl)*.2*Math.pow(30,(m-.06)/.94);
-vel+=(target-vel)*(1-Math.exp(-dt/.12));if(Math.abs(vel)<1e-3&&target===0)vel=0;
+vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
 if(vel!==0){const min=mode==='digital'?lens:.5;let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;x=Math.min(nx,100000);zoomUI()}}
 
 /* ---------- exposure: stays where it is placed ---------- */
@@ -429,9 +434,13 @@ function wbOpen(o){$('wbPanel').classList.toggle('open',o);$('wbBtn').setAttribu
 WBP.forEach(p=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');i.innerHTML=p[3];t.textContent=p[0]==='Fluorescent'?'Fluoro':p[0];b.append(i,t);b.setAttribute('aria-label',p[0]+' white balance');b.onclick=()=>{WB.preset=p[0];WB.k=p[1];WB.tint=p[2];wbUI();wbIdle()};$('wbList').appendChild(b)});
 $('wbBtn').onclick=()=>wbOpen(!$('wbPanel').classList.contains('open'));
 $('wbK').oninput=e=>{WB.k=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};$('wbT').oninput=e=>{WB.tint=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};
-/* ---------- tap to focus: focus only, never exposure ---------- */
-cv.addEventListener('click',e=>{closeSheets();lensOpen(false);wbOpen(false);const f=$('focus');f.className='';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';void f.offsetWidth;f.className='on';clearTimeout(f._t);f._t=setTimeout(()=>f.className='rest',1200);
-if(stream){const r=cv.getBoundingClientRect();const tr=stream.getVideoTracks()[0];try{tr.applyConstraints({advanced:[{pointsOfInterest:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}],focusMode:'single-shot'}]}).catch(()=>{})}catch(_){}}});
+/* ---------- tap the picture: focus and exposure together at that point (for now) ---------- */
+cv.addEventListener('click',e=>{const busy=$('tray').classList.contains('open')||$('src').classList.contains('open')||$('lensPop').classList.contains('open')||$('wbPanel').classList.contains('open');closeSheets();lensOpen(false);wbOpen(false);if(busy||!glOK)return;
+const f=$('focus');f.className='';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';void f.offsetWidth;f.className='on';clearTimeout(f._t);f._t=setTimeout(()=>f.className='rest',1200);
+const r=cv.getBoundingClientRect(),gx=Math.round((e.clientX-r.left)/r.width*cv.width),gy=Math.round((1-(e.clientY-r.top)/r.height)*cv.height),px=new Uint8Array(4*81);
+try{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(Math.max(0,gx-4),Math.max(0,gy-4),9,9,gl.RGBA,gl.UNSIGNED_BYTE,px);let L=0;for(let i=0;i<px.length;i+=4)L+=(.299*px[i]+.587*px[i+1]+.114*px[i+2])/255;L/=81;
+ev=Math.round(Math.max(-2,Math.min(2,ev+Math.log2(.45/Math.max(L,.03))*.8))*10)/10;evLock=true;evUI()}catch(_){}
+if(stream){const tr=stream.getVideoTracks()[0];try{tr.applyConstraints({advanced:[{pointsOfInterest:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}],focusMode:'single-shot'}]}).catch(()=>{})}catch(_){}}});
 
 /* ---------- render loop ---------- */
 let lastT=0,acc=0,frame=0,t0=performance.now();
@@ -537,11 +546,11 @@ document.addEventListener('pointerup',goFS,{once:true});
 const ios=/iPhone|iPod/.test(navigator.userAgent),alone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;let told=false;try{told=localStorage.getItem('filmcam.fs')==='1'}catch(e){}
 if(ios&&!alone&&!told){setTimeout(()=>{const t=$('toast');t.textContent='For full screen: tap Share, then Add to Home Screen, and open it from there.';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),7000);try{localStorage.setItem('filmcam.fs','1')}catch(e){}},2500)}}
 /* ---------- start ---------- */
-buildStocks();buildChips();buildCtls();zoomUI();evUI();wbUI();
+buildStocks();buildChips();buildCtls();zoomUI();easeUI();evUI();wbUI();
 window.addEventListener('resize',()=>{first=true});
 if(glOK){fit();requestAnimationFrame(loop);if(!$('sLive').hidden)live();else setTimeout(()=>toast('Demo scene. Tap ··· to use your own clip.'),600)}
 else{const n=el('p','note','This browser could not start the graphics needed for live effects.');n.style.cssText='position:absolute;left:16px;right:16px;top:45%;text-align:center';$('app').appendChild(n)}
-window.__cam={P,Q,WB,get ev(){return ev},get x(){return x},get glOK(){return glOK}};
+window.__cam={P,Q,WB,get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
 </script>
 </body>
 </html>
