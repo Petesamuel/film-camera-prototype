@@ -487,8 +487,9 @@ function gUI(){[...$('gPanel').children].forEach((b,i)=>{b.classList.toggle('on'
 $('gBtn').onclick=()=>gOpen(!$('gPanel').classList.contains('open'));
 window.addEventListener('resize',drawGuides);
 /* ---------- tap the picture: show every control, or clear the screen ---------- */
+const TAPCLEAR=false;/* tap-to-clear is switched off for now; set true to bring it back */
 function setUI(on){document.body.classList.toggle('clear',!on);if(!on){closeSheets();lensOpen(false);wbOpen(false);gOpen(false)}}
-cv.addEventListener('click',()=>{const busy=$('tray').classList.contains('open')||$('src').classList.contains('open')||$('lensPop').classList.contains('open')||$('wbPanel').classList.contains('open')||$('gPanel').classList.contains('open');closeSheets();lensOpen(false);wbOpen(false);gOpen(false);if(busy)return;setUI(document.body.classList.contains('clear'))});
+cv.addEventListener('click',()=>{const busy=$('tray').classList.contains('open')||$('src').classList.contains('open')||$('lensPop').classList.contains('open')||$('wbPanel').classList.contains('open')||$('gPanel').classList.contains('open');closeSheets();lensOpen(false);wbOpen(false);gOpen(false);if(busy)return;if(TAPCLEAR)setUI(document.body.classList.contains('clear'))});
 function arm(){}function show(){}function tuck(){}
 
 /* ---------- render loop ---------- */
@@ -584,7 +585,7 @@ const type=['video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecor
 try{mr=new MediaRecorder(cv.captureStream(30),type?{mimeType:type,videoBitsPerSecond:8e6}:undefined)}catch(e){toast('Recording could not start');return}
 chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
 mr.onstop=()=>{recOn=false;document.body.classList.remove('recording');$('rec').setAttribute('aria-pressed','false');$('rec').setAttribute('aria-label','Record');$('time').textContent='00:00:00';const mt=mr.mimeType||type||'video/webm';const blob=new Blob(chunks,{type:mt});last={blob,kind:'video',name:'film-clip.'+(mt.includes('mp4')?'mp4':'webm')};thumb();toast('Clip saved to the corner thumbnail')};
-mr.start(500);recOn=true;recT=performance.now();document.body.classList.add('recording');$('rec').setAttribute('aria-pressed','true');$('rec').setAttribute('aria-label','Stop recording');setUI(false)};
+mr.start(500);recOn=true;recT=performance.now();document.body.classList.add('recording');$('rec').setAttribute('aria-pressed','true');$('rec').setAttribute('aria-label','Stop recording');if(TAPCLEAR)setUI(false)};
 $('photo').onclick=()=>{const fl=$('flash');fl.style.transition='none';fl.style.opacity=.7;requestAnimationFrame(()=>{fl.style.transition='';fl.style.opacity=0});
 cv.toBlob(b=>{if(!b)return;if(!recOn||!last||last.kind!=='video'){last={blob:b,kind:'photo',name:'film-photo.jpg'}}thumb();toast(recOn?'Photo taken':'Photo saved to the corner thumbnail');lastPhoto={blob:b,kind:'photo',name:'film-photo.jpg'}},'image/jpeg',.92)};
 let lastPhoto=null,shown=null,url=null;
