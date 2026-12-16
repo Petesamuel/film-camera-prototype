@@ -16,6 +16,7 @@
 html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;overscroll-behavior:none;font-family:-apple-system,"SF Pro Text",system-ui,Inter,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button{border:0;padding:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer}
 svg{display:block}
+[hidden]{display:none!important}
 .mat{border:1px solid rgba(255,255,255,.16);background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4)}
 .ic{width:44px;height:44px;border-radius:var(--r);display:grid;place-items:center;flex:none}
 .pill{flex:none;height:44px;padding:0 16px;border-radius:var(--r);background:rgba(255,255,255,.12);font-size:15px;font-weight:500}
@@ -168,6 +169,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .wr{height:26px;font-size:11px}.wr span{width:26px}.wr b{width:40px}.wr input{height:26px}
 .stock{width:64px}.stock i{width:64px;height:64px}
 .pill{height:40px;font-size:14px;padding:0 14px}
+#scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#scrim.open{opacity:1;visibility:visible}
+#src.sheet{left:0;right:auto;top:0;bottom:0;width:min(320px,86%);max-height:none;border-radius:0 16px 16px 0;padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 24px) calc(var(--sal) + 16px);transform:translateX(-105%)}
+#src.sheet.open{transform:none}
 @media (orientation:landscape) and (max-height:540px){
 .top{top:16px;left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px)}
 #lookChip{display:none}
@@ -239,15 +244,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div id="ctls" style="display:flex;flex-direction:column;gap:16px"></div>
 </section>
 
+<div id="scrim"></div>
 <section id="src" class="sheet" aria-label="Settings">
-<div class="grab"></div>
 <div class="head"><h1>Settings</h1><button class="done" data-close>Done</button></div>
-<button class="opt on" id="sDemo">Demo scene <small>Sample footage</small></button>
-<button class="opt" id="sClip">Shoot or choose a clip <small>Your video</small></button>
-<button class="opt" id="sLive" hidden>Live camera <small>Viewfinder</small></button>
-<input id="file" type="file" accept="video/*" hidden>
 <div id="qual" style="display:flex;flex-direction:column;gap:16px"></div>
-<p class="note" id="srcNote">This test page cannot open the live camera, so effects run on the demo scene or on a clip you shoot or choose. Lens switching is simulated: the picture is treated as the 0.5 lens and every zoom is a crop of it.</p>
+<button class="opt" id="sLive" hidden>Start camera</button>
+<button class="opt" id="sClip">Use a video clip</button>
+<button class="opt" id="sDemo" hidden>Demo scene</button>
+<input id="file" type="file" accept="video/*" hidden>
+<p class="note" id="srcNote">This preview inside Claude cannot open the live camera, so it shows a sample scene. Open the web link on a phone for the real camera.</p>
 </section>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle"><form class="card" id="dform">
@@ -374,12 +379,12 @@ function setSource(s){source=s;first=true;for(const [id,k] of [['sDemo','demo'],
 $('sDemo').onclick=()=>{vid.pause();setSource('demo');closeSheets()};
 $('sClip').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;setSource('clip');vid.src=URL.createObjectURL(f);vid.play().catch(()=>toast('Tap the picture to start the clip'));closeSheets();toast('Clip loaded. It loops while you test.')};
-async function live(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});setSourceLive()}catch(err){toast('The live camera is not available here. Use a clip instead.')}}
+async function live(){try{if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}},audio:false});setSourceLive()}catch(err){toast('Camera access was not allowed. Open ··· and tap Start camera to try again.')}}
 function setSourceLive(){const s=stream;stream=null;setSource('live');stream=s;vid.removeAttribute('src');vid.srcObject=s;vid.play();try{s.getVideoTracks()[0].applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(_){}mirror=facing==='user'?1:0;closeSheets()}
 $('sLive').onclick=live;
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';live()};
 let framed=true;try{framed=window.top!==window.self}catch(e){}
-if(!framed&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){$('sLive').hidden=false;$('srcNote').textContent='Lens switching is simulated: the picture is treated as the 0.5 lens and every zoom is a crop of it.'}
+let canLive=false;if(!framed&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){canLive=true;$('srcNote').textContent='If the camera does not start, allow camera access for this site in your browser, then tap Start camera.'}
 cv.addEventListener('click',()=>{if(source!=='demo'&&vid.paused)vid.play().catch(()=>{})});
 
 /* ---------- zoom ---------- */
@@ -514,8 +519,10 @@ pick('Shutter angle',S,Q.shut,S[Q.shut],i=>{Q.shut=i});
 pick('Stabilization',T,Q.stab,T[Q.stab],i=>{Q.stab=i});
 pick('Log',['Off','On'],Q.log,Q.log?'On':'Off',i=>{Q.log=i;first=true;document.body.classList.toggle('log',!!i);$('lookChip').textContent=i?'Log':(stockName()||'Custom');toast(i?'Log on: flat picture for grading. Looks, zoom and fisheye are off.':'Log off: looks and zoom are back')});
 box.appendChild(el('p','note','Bit depth, format, shutter angle and stabilization are real camera settings. They are saved here for the iPhone and Android apps. A web page cannot set them, so they do not change this test picture.'))}
-function closeSheets(){$('tray').classList.remove('open');$('src').classList.remove('open')}
-const openSheet=id=>{closeSheets();if(id==='src')buildQual();$(id).classList.add('open')};
+function closeSheets(){$('tray').classList.remove('open');$('src').classList.remove('open');$('scrim').classList.remove('open')}
+$('scrim').onclick=()=>closeSheets();
+function srcUI(){$('sLive').hidden=!canLive||source==='live';$('sClip').hidden=source==='live';$('srcNote').hidden=source==='live'}
+const openSheet=id=>{closeSheets();if(id==='src'){buildQual();srcUI();$('scrim').classList.add('open')}$(id).classList.add('open')};
 $('looksBtn').onclick=$('lookChip').onclick=()=>$('tray').classList.contains('open')?closeSheets():openSheet('tray');
 $('srcBtn').onclick=()=>$('src').classList.contains('open')?closeSheets():openSheet('src');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
@@ -548,7 +555,7 @@ if(ios&&!alone&&!told){setTimeout(()=>{const t=$('toast');t.textContent='For ful
 /* ---------- start ---------- */
 buildStocks();buildChips();buildCtls();zoomUI();easeUI();evUI();wbUI();
 window.addEventListener('resize',()=>{first=true});
-if(glOK){fit();requestAnimationFrame(loop);if(!$('sLive').hidden)live();else setTimeout(()=>toast('Demo scene. Tap ··· to use your own clip.'),600)}
+if(glOK){fit();requestAnimationFrame(loop);if(canLive)live();else setTimeout(()=>toast('Demo scene. Tap ··· to use your own clip.'),600)}
 else{const n=el('p','note','This browser could not start the graphics needed for live effects.');n.style.cssText='position:absolute;left:16px;right:16px;top:45%;text-align:center';$('app').appendChild(n)}
 window.__cam={P,Q,WB,get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
 </script>
