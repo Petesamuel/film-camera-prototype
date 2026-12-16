@@ -153,10 +153,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #rec{width:64px;height:64px;border-width:3px}#rec i{width:50px;height:50px}.recording #rec i{width:24px;height:24px;border-radius:6px}
 #photo{width:40px;height:40px;border-width:1.5px}#photo i{width:28px;height:28px}
 #lib{width:40px;height:40px;border-width:1.5px}
-.wb{width:228px;height:56px;flex-direction:row;align-items:center;gap:8px;padding:0 12px 0 4px;border-radius:var(--r);bottom:calc(var(--sab) + 108px)}
-#wbBtn{width:44px;height:46px;padding:0;justify-content:center;flex:none;border-radius:8px}
-.wbd{width:1px;height:28px;background:rgba(255,255,255,.16);flex:none}
-.wbs{flex:1;min-width:0;width:auto;padding:0}
+.wb{width:auto;bottom:calc(var(--sab) + 108px)}
+#wbBtn{position:relative;height:36px;padding:0 12px;gap:6px;font-size:13px;font-weight:600;border-radius:var(--r)}
+#wbBtn::after{content:"";position:absolute;inset:-6px -2px}
+.wbp{position:absolute;bottom:calc(100% + 8px);left:50%;width:236px;padding:8px 12px 6px;border-radius:var(--r);background:rgba(16,16,18,.58);display:flex;flex-direction:column;gap:4px;opacity:0;visibility:hidden;transform:translateX(-50%) translateY(8px) scale(.96);transform-origin:bottom center;transition:opacity .2s,transform .3s cubic-bezier(.3,1.4,.5,1),visibility .2s}
+.wbp.open{opacity:1;visibility:visible;transform:translateX(-50%)}
+.wbrow{display:flex;justify-content:space-between}
+.wbrow button{width:32px;height:36px;display:grid;place-items:center;border-radius:8px}
+.wbrow button.on{background:#fff;color:#1c1c1e}
+.wbrow button i{display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.wbrow button span{display:none}
 .wr{height:26px;font-size:11px}.wr span{width:26px}.wr b{width:40px}.wr input{height:26px}
 .stock{width:64px}.stock i{width:64px;height:64px}
 .pill{height:40px;font-size:14px;padding:0 14px}
@@ -204,14 +210,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <button id="emode" class="mat" aria-label="Exposure is automatic. Tap to lock it.">Auto</button>
 </div>
 
-<div class="wb mat">
-<div id="wbList" class="mat wbl"></div>
-<button id="wbBtn" aria-expanded="false" aria-label="White balance: Auto. Tap to choose a preset."><span id="wbIc"></span><span id="wbName" hidden>Auto</span></button>
-<span class="wbd"></span>
-<div class="wbs">
+<div class="wb">
+<div id="wbPanel" class="mat wbp">
+<div id="wbList" class="wbrow"></div>
 <label class="wr"><span>Temp</span><input id="wbK" type="range" min="2500" max="9000" step="100" value="5500"><b id="wbKv">5500K</b></label>
 <label class="wr"><span>Tint</span><input id="wbT" type="range" min="-100" max="100" step="1" value="0"><b id="wbTv">0</b></label>
 </div>
+<button id="wbBtn" class="mat" aria-expanded="false" aria-label="White balance: Auto. Tap to adjust."><span id="wbIc"></span><span id="wbName">Auto</span></button>
 </div>
 
 <div class="bar">
@@ -418,11 +423,12 @@ $('emode').onclick=()=>{evLock=!evLock;if(!evLock)ev=0;evUI();toast(evLock?'Expo
 const SV=d=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const WBP=[['Auto',5500,0,'AWB'],['Sunlight',5500,0,SV('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>')],['Cloudy',6500,5,SV('<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>')],['Shade',7500,10,SV('<path d="M3 11l9-7 9 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>')],['Tungsten',3200,0,SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')],['Fluorescent',4000,15,SV('<rect x="3" y="10" width="18" height="4" rx="2"/><path d="M6 6l1 2M12 5v3M18 6l-1 2M6 18l1-2M12 19v-3M18 18l-1-2"/>')]];
 const WB={k:5500,tint:0,preset:'Auto'};
-function wbUI(){const pr=WBP.find(p=>p[0]===WB.preset);$('wbName').textContent=WB.preset;$('wbIc').innerHTML=pr?pr[3]:'K';$('wbK').value=WB.k;$('wbT').value=WB.tint;$('wbKv').textContent=WB.k+'K';$('wbTv').textContent=(WB.tint>0?'+':'')+WB.tint;$('wbBtn').setAttribute('aria-label','White balance: '+WB.preset+'. Tap to choose a preset.');[...$('wbList').children].forEach((b,i)=>b.classList.toggle('on',WBP[i][0]===WB.preset))}
-function wbOpen(o){$('wbList').classList.toggle('open',o);$('wbBtn').setAttribute('aria-expanded',o)}
-WBP.forEach(p=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');i.innerHTML=p[3];t.textContent=p[0]==='Fluorescent'?'Fluoro':p[0];b.append(i,t);b.setAttribute('aria-label',p[0]+' white balance');b.onclick=()=>{WB.preset=p[0];WB.k=p[1];WB.tint=p[2];wbUI();wbOpen(false)};$('wbList').appendChild(b)});
-$('wbBtn').onclick=()=>wbOpen(!$('wbList').classList.contains('open'));
-$('wbK').oninput=e=>{WB.k=+e.target.value;WB.preset='Custom';wbUI()};$('wbT').oninput=e=>{WB.tint=+e.target.value;WB.preset='Custom';wbUI()};
+function wbUI(){const pr=WBP.find(p=>p[0]===WB.preset);$('wbName').textContent=WB.preset==='Auto'?'Auto':WB.k+'K';$('wbIc').innerHTML=pr?pr[3]:'K';$('wbK').value=WB.k;$('wbT').value=WB.tint;$('wbKv').textContent=WB.k+'K';$('wbTv').textContent=(WB.tint>0?'+':'')+WB.tint;$('wbBtn').setAttribute('aria-label','White balance: '+WB.preset+'. Tap to adjust.');[...$('wbList').children].forEach((b,i)=>b.classList.toggle('on',WBP[i][0]===WB.preset))}
+let wbTm;function wbIdle(){clearTimeout(wbTm);wbTm=setTimeout(()=>wbOpen(false),5000)}
+function wbOpen(o){$('wbPanel').classList.toggle('open',o);$('wbBtn').setAttribute('aria-expanded',o);clearTimeout(wbTm);if(o)wbIdle()}
+WBP.forEach(p=>{const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('span');i.innerHTML=p[3];t.textContent=p[0]==='Fluorescent'?'Fluoro':p[0];b.append(i,t);b.setAttribute('aria-label',p[0]+' white balance');b.onclick=()=>{WB.preset=p[0];WB.k=p[1];WB.tint=p[2];wbUI();wbIdle()};$('wbList').appendChild(b)});
+$('wbBtn').onclick=()=>wbOpen(!$('wbPanel').classList.contains('open'));
+$('wbK').oninput=e=>{WB.k=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};$('wbT').oninput=e=>{WB.tint=+e.target.value;WB.preset='Custom';wbUI();wbIdle()};
 /* ---------- tap to focus: focus only, never exposure ---------- */
 cv.addEventListener('click',e=>{closeSheets();lensOpen(false);wbOpen(false);const f=$('focus');f.className='';f.style.left=e.clientX+'px';f.style.top=e.clientY+'px';void f.offsetWidth;f.className='on';clearTimeout(f._t);f._t=setTimeout(()=>f.className='rest',1200);
 if(stream){const r=cv.getBoundingClientRect();const tr=stream.getVideoTracks()[0];try{tr.applyConstraints({advanced:[{pointsOfInterest:[{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}],focusMode:'single-shot'}]}).catch(()=>{})}catch(_){}}});
