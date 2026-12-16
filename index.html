@@ -446,7 +446,7 @@ const ZMAX=15;const zmin=()=>FISH?(mode==='digital'?(lens<=.5?.25:lens):.25):(mo
 let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
 const EASE=[['Snap',.06],['Smooth',.25],['Glide',.7]];const SPEED=[['Slow',.3],['Medium',.8],['Fast',1.6]];let spd=1;
 const lensEl=$('lens');
-LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI();lensOpen(false)};lensEl.appendChild(b)});
+LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI()};lensEl.appendChild(b)});
 let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
 const rd=$('read');let rdS=null,rdMoved=false;
 rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
@@ -455,8 +455,8 @@ const min=zmin();x=Math.min(ZMAX,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoo
 rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!$('lensPop').classList.contains('open'));rdS=null});
 rd.addEventListener('pointercancel',()=>{rdS=null});
 rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
-EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('ease').appendChild(b)});
-SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();toast('Zoom speed: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('speed').appendChild(b)});
+EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0])};$('ease').appendChild(b)});
+SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();toast('Zoom speed: '+e[0])};$('speed').appendChild(b)});
 function easeUI(){[...$('speed').children].forEach((b,i)=>{b.classList.toggle('on',i===spd);b.setAttribute('aria-pressed',i===spd);b.setAttribute('aria-label',SPEED[i][0]+' zoom speed')});[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
 function activeLens(){if(mode==='digital')return lens;let a=LENSES[0];for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
 function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.classList.toggle('on',LENSES[i]===a));
@@ -632,7 +632,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='31';
+const BUILD='32';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
