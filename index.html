@@ -213,7 +213,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 </div>
 
 <div class="zoom">
-<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
+<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
 <button id="slider" class="mat" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster.">
 <span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"></span><span class="w">W</span>
 </button>
@@ -404,7 +404,7 @@ cv.addEventListener('click',()=>{if(source!=='demo'&&vid.paused)vid.play().catch
 const LENSES=[.25,.5,1,2,5];const FE='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-4 3-4 14 0 17M12 3.5c4 3 4 14 0 17M3.5 12h17"/></svg>';
 const zmin=()=>mode==='digital'?(lens<=.5?.25:lens):.25;const lname=l=>l===.25?'fisheye':String(l).replace('0.','.');
 let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
-const EASE=[['Quick',.06],['Smooth',.25],['Glide',.7]];
+const EASE=[['Snap',.06],['Smooth',.25],['Glide',.7]];const SPEED=[['Slow',.3],['Medium',.8],['Fast',1.6]];let spd=1;
 const lensEl=$('lens');
 LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI();lensOpen(false)};lensEl.appendChild(b)});
 let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
@@ -416,7 +416,8 @@ rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()
 rd.addEventListener('pointercancel',()=>{rdS=null});
 rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
 EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('ease').appendChild(b)});
-function easeUI(){[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
+SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();toast('Zoom speed: '+e[0]);lt=setTimeout(()=>lensOpen(false),1500)};$('speed').appendChild(b)});
+function easeUI(){[...$('speed').children].forEach((b,i)=>{b.classList.toggle('on',i===spd);b.setAttribute('aria-pressed',i===spd);b.setAttribute('aria-label',SPEED[i][0]+' zoom speed')});[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
 function activeLens(){if(mode==='digital')return lens;let a=.25;for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
 function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.classList.toggle('on',LENSES[i]===a));
 const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',dig);
@@ -431,7 +432,7 @@ const rel=()=>{sl.classList.remove('drag');setDefl(0)};
 sl.addEventListener('pointerup',rel);sl.addEventListener('pointercancel',rel);
 sl.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5);e.preventDefault()}if(e.key==='ArrowDown'){setDefl(e.shiftKey?-1:-.5);e.preventDefault()}});
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
-function physics(dt){const m=Math.abs(defl);const target=m<.06||Q.log?0:Math.sign(defl)*.2*Math.pow(30,(m-.06)/.94);
+function physics(dt){const m=Math.abs(defl);const mm=(m-.06)/.94,vmax=SPEED[spd][1];const target=m<.06||Q.log?0:Math.sign(defl)*(.04+(vmax-.04)*mm*mm);
 vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
 if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;x=Math.min(nx,100000);zoomUI()}}
 
@@ -584,7 +585,7 @@ buildStocks();buildChips();buildCtls();zoomUI();easeUI();evUI();wbUI();show('exp
 window.addEventListener('resize',()=>{first=true});
 if(glOK){fit();requestAnimationFrame(loop);if(canLive)live();else setTimeout(()=>toast('Demo scene. Tap ··· to use your own clip.'),600)}
 else{const n=el('p','note','This browser could not start the graphics needed for live effects.');n.style.cssText='position:absolute;left:16px;right:16px;top:45%;text-align:center';$('app').appendChild(n)}
-window.__cam={P,Q,WB,show,get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
+window.__cam={P,Q,WB,show,get spd(){return spd},get ease(){return ease},get vel(){return vel},get ev(){return ev},get x(){return x},get glOK(){return glOK}};
 </script>
 </body>
 </html>
