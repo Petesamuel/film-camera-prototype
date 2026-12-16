@@ -429,7 +429,7 @@ cv.addEventListener('click',()=>{if(source!=='demo'&&vid.paused)vid.play().catch
 /* ---------- zoom ---------- */
 const FISH=false;/* fisheye is switched off for now; set true to bring it back */
 const LENSES=FISH?[.25,.5,1,2,5]:[.5,1,2,5];const FE='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c-4 3-4 14 0 17M12 3.5c4 3 4 14 0 17M3.5 12h17"/></svg>';
-const zmin=()=>FISH?(mode==='digital'?(lens<=.5?.25:lens):.25):(mode==='digital'?lens:.5);const lname=l=>l===.25?'fisheye':String(l).replace('0.','.');
+const ZMAX=15;const zmin=()=>FISH?(mode==='digital'?(lens<=.5?.25:lens):.25):(mode==='digital'?lens:.5);const lname=l=>l===.25?'fisheye':String(l).replace('0.','.');
 let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
 const EASE=[['Snap',.06],['Smooth',.25],['Glide',.7]];const SPEED=[['Slow',.3],['Medium',.8],['Fast',1.6]];let spd=1;
 const lensEl=$('lens');
@@ -438,7 +438,7 @@ let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open
 const rd=$('read');let rdS=null,rdMoved=false;
 rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
 rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;if(!rdMoved){rdMoved=true;lensOpen(true)}
-const min=zmin();x=Math.min(100000,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoomUI()});
+const min=zmin();x=Math.min(ZMAX,Math.max(min,rdS.z*Math.pow(2,d/80)));vel=0;zoomUI()});
 rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!$('lensPop').classList.contains('open'));rdS=null});
 rd.addEventListener('pointercancel',()=>{rdS=null});
 rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
@@ -462,7 +462,7 @@ sl.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5)
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
 function physics(dt){const m=Math.abs(defl);const mm=(m-.06)/.94,vmax=SPEED[spd][1];const target=m<.06||Q.log?0:Math.sign(defl)*(.04+(vmax-.04)*mm*mm);
 vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
-if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;x=Math.min(nx,100000);zoomUI()}}
+if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!atEnd&&vel<0){atEnd=true;if(navigator.vibrate)navigator.vibrate(8)}vel=Math.max(vel,0)}else atEnd=false;if(nx>=ZMAX){nx=ZMAX;vel=Math.min(vel,0)}x=nx;zoomUI()}}
 
 /* ---------- exposure: stays where it is placed ---------- */
 let ev=0,evLock=false;const es=$('eslider');
@@ -619,7 +619,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='29';
+const BUILD='30';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
