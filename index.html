@@ -202,6 +202,19 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 #scrim.open{opacity:1;visibility:visible}
 #src.sheet{left:0;right:auto;top:0;bottom:0;width:min(320px,86%);max-height:none;border-radius:0 16px 16px 0;padding:calc(var(--sat) + 8px) 16px calc(var(--sab) + 24px) calc(var(--sal) + 16px);transform:translateX(-105%)}
 #src.sheet.open{transform:none}
+/* clean pass: sliders are a line and a dot, no boxes, no dividers */
+.mat{border:0;background:rgba(16,16,18,.26)}
+.zoom,.expo{top:auto;height:min(46vh,380px);gap:4px}
+#slider,#eslider{width:44px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+#slider .track,#eslider .track{left:21px;top:20px;bottom:20px;width:2px;background:rgba(255,255,255,.75);box-shadow:0 0 4px rgba(0,0,0,.45)}
+#slider .detent,#eslider .detent,#slider .t,#slider .w,#eknob svg{display:none}
+#knob,#eknob{left:13px;top:calc(50% - 9px);width:18px;height:18px;box-shadow:0 1px 5px rgba(0,0,0,.55)}
+#fill{left:21px}
+#read,#ev,#mode,#emode{width:44px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#read,#ev{height:28px}#mode,#emode{height:28px}
+.lens{right:52px;background:rgba(16,16,18,.6)}
+.erow{border-top:0}
+.wbp,.gp{border:0}
 @media (orientation:landscape) and (max-height:540px){
 .top{top:16px;left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px)}
 #lookChip{display:none}
@@ -212,7 +225,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .edge{top:70px;bottom:70px;width:20px}
 #looksBtn,#flip{position:absolute}
 .zoom{right:calc(var(--sar) + 112px)}.expo{left:calc(var(--sal) + 128px)}
-.zoom,.expo{top:12px;bottom:12px;transform:translateX(var(--tx,0px))}
+.zoom,.expo{top:40px;bottom:40px;height:auto;transform:translateX(var(--tx,0px))}
 .bar{left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px);top:16px;bottom:16px;height:auto;display:block;pointer-events:none}
 .bar>*{position:absolute;pointer-events:auto}
 #lib{left:0;bottom:0}#flip{left:0;top:50%;margin-top:-20px}
@@ -451,9 +464,9 @@ const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',d
 $('read').textContent=(x<10?x.toFixed(1):x<1000?Math.round(x):(x/1000).toFixed(1)+'k')+'×'}
 $('mode').onclick=()=>{if(mode==='lens'){lens=activeLens();mode='digital'}else mode='lens';const d=mode==='digital';$('mode').textContent=d?'Digital':'Lens';$('mode').classList.toggle('dig',d);$('mode').setAttribute('aria-label','Zoom mode: '+mode+'. Switch to '+(d?'lens':'digital')+' zoom');toast(d?'Digital zoom: stays on the '+lname(lens)+' lens':'Lens zoom: moves through the lenses, then digital');zoomUI()};
 const sl=$('slider'),TRAVEL=52;
-const trav=e=>Math.max(20,e.offsetHeight/2-40);let sy=0;
+const trav=e=>Math.max(20,e.offsetHeight/2-20),FT=190;let sy=0;
 function setDefl(d){defl=Math.max(-1,Math.min(1,d));const tv=trav(sl);$('knob').style.transform='translateY('+(-defl*tv)+'px)';const f=$('fill');f.style.height=Math.abs(defl)*tv+'px';if(defl>0){f.style.top='auto';f.style.bottom='50%'}else{f.style.top='50%';f.style.bottom='auto'}}
-function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((sy-e.clientY)/(trav(sl)*r.height/sl.offsetHeight))}
+function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((sy-e.clientY)/FT)}
 sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);sl.classList.add('drag');sy=e.clientY;fromPointer(e)});
 sl.addEventListener('pointermove',e=>{if(sl.classList.contains('drag'))fromPointer(e)});
 const rel=()=>{sl.classList.remove('drag');setDefl(0)};
@@ -467,7 +480,7 @@ if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;if(!
 /* ---------- exposure: stays where it is placed ---------- */
 let ev=0,evLock=false;const es=$('eslider');
 function evUI(){$('eknob').style.transform='translateY('+(-ev/2*trav(es))+'px)';$('ev').textContent=evLock?(ev>0?'+':'')+ev.toFixed(1):'Auto';$('ev').classList.toggle('lock',evLock);const m=$('emode');m.textContent=evLock?'Locked':'Auto';m.classList.toggle('lock',evLock);m.setAttribute('aria-label',evLock?'Exposure is locked. Tap for automatic.':'Exposure is automatic. Tap to lock it.')}
-let esy=0,ev0=0;function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,ev0/2+(esy-e.clientY)/(trav(es)*r.height/es.offsetHeight)))*20)/10;evLock=true;evUI()}
+let esy=0,ev0=0;function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,ev0/2+(esy-e.clientY)/FT))*20)/10;evLock=true;evUI()}
 let ed=false;es.addEventListener('pointerdown',e=>{es.setPointerCapture(e.pointerId);ed=true;esy=e.clientY;ev0=ev;evPtr(e)});
 es.addEventListener('pointermove',e=>{if(ed)evPtr(e)});es.addEventListener('pointerup',()=>ed=false);es.addEventListener('pointercancel',()=>ed=false);
 es.addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
@@ -619,7 +632,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='30';
+const BUILD='31';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
