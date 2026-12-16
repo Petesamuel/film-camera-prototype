@@ -335,7 +335,7 @@ const LAYERS=[
 {name:'Effects',ctl:[['hal','Halation',0,1],['bloom','Bloom',0,1],['ca','Color fringing',0,1],['vig','Vignette',0,1],['weave','Gate weave',0,1],['flick','Flicker',0,1],['tape','Tape wear',0,1]]}
 ];
 let layer=0;
-const Q={res:2,log:0,bits:0,codec:1,shut:0,stab:1},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
+const Q={res:1,log:0,bits:0,codec:1,shut:0,stab:1},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
 
 /* ---------- WebGL ---------- */
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
@@ -619,8 +619,9 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='28';
-if(!framed&&location.protocol.startsWith('http')){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD)location.replace(location.pathname+'?v='+m[1])}).catch(()=>{})}
+const BUILD='29';
+if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
+if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
 if(!framed){const goFS=()=>{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){try{const pr=f.call(d,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}};
 document.addEventListener('pointerup',goFS,{once:true});
