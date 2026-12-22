@@ -207,8 +207,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .zoom,.expo{top:auto;height:min(46vh,380px);gap:4px}
 #slider,#eslider{width:44px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
 #slider .track,#eslider .track{left:21px;top:20px;bottom:20px;width:2px;background:rgba(255,255,255,.75);box-shadow:0 0 4px rgba(0,0,0,.45)}
-#slider .detent,#eslider .detent,#slider .t,#slider .w,#eknob svg{display:none}
-#knob,#eknob{left:13px;top:calc(50% - 9px);width:18px;height:18px;box-shadow:0 1px 5px rgba(0,0,0,.55)}
+#slider .detent,#eslider .detent,#slider .t,#slider .w{display:none}
+#knob,#eknob{left:9px;top:calc(50% - 13px);width:26px;height:26px;display:grid;place-items:center;color:#1c1c1e;box-shadow:0 1px 5px rgba(0,0,0,.55)}
+#knob svg,#eknob svg{width:14px;height:14px}
 #fill{left:21px}
 #read,#ev,#mode,#emode{width:44px;background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:0 1px 4px rgba(0,0,0,.75)}
 #read,#ev{height:28px}#mode,#emode{height:28px}
@@ -253,7 +254,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div class="zoom">
 <div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
 <button id="slider" class="mat" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster.">
-<span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"></span><span class="w">W</span>
+<span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><span class="w">W</span>
 </button>
 <button id="mode" class="mat" aria-label="Zoom mode: lens. Switch to digital zoom">Lens</button>
 </div>
@@ -632,7 +633,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='32';
+const BUILD='33';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
