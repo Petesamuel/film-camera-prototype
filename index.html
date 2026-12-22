@@ -405,6 +405,9 @@ const par=[0,0,0,0];
 let hT=0;function hap(ms){const n=performance.now();if(n-hT<45)return;hT=n;try{if(navigator.vibrate){navigator.vibrate(ms||8);return}const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();document.head.removeChild(l)}catch(e){}}
 const ZT=[.5,1,1.5,2,3,4,5,7,10,15];function zt(a,b){for(const m of ZT)if((a-m)*(b-m)<0||(b===m&&a!==m)){hap(m===.5||m===1||m===2||m===5||m===15?16:7);return}}
 let layer=0;
+/* shutter speed: how long each frame is exposed. Slower than the frame rate smears motion, faster freezes it. Auto leaves the look's own motion blur. */
+const SH=[0,8,15,30,60,125,250,500];
+function shApply(){if(!Q.shut)return;const f=P.fps/SH[Q.shut],K=[[.125,0],[.25,.08],[.5,.2],[1,.45],[3,1]];let v=f<=K[0][0]?0:1;for(let i=1;i<K.length;i++)if(f<=K[i][0]&&f>K[i-1][0]){v=K[i-1][1]+(K[i][1]-K[i-1][1])*(f-K[i-1][0])/(K[i][0]-K[i-1][0]);break}P.blurAmt=v;first=true}
 const RATE=[['Low',4e6],['Standard',8e6],['High',16e6],['Max',40e6]];
 const recType=c=>{const ok=t=>{try{return !!window.MediaRecorder&&MediaRecorder.isTypeSupported(t)}catch(e){return false}};return (c===1?['video/mp4;codecs=hvc1','video/mp4;codecs=hev1']:[]).concat(['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']).find(ok)||''};
 const Q={res:1,log:0,bits:0,codec:0,rate:1,shut:0,stab:1},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
@@ -627,7 +630,7 @@ if(dIdx>=0){SAVED[dIdx].name=nm}else{const lp=JSON.parse(JSON.stringify(P));dele
 persist();stock='@'+nm;$('lookChip').textContent=Q.log?'Log':nm;dlgClose();buildStocks();toast(dIdx>=0?'Look renamed':'Look saved')});
 const lookKeys=()=>[...Object.keys(STOCKS),...SAVED.map(l=>'@'+l.name)];
 function setLook(k){if(k.charAt(0)==='@'){const l=SAVED.find(q=>'@'+q.name===k);if(!l)return;applyLook(Object.assign({},BASE,l.p))}else{const s=Object.assign({},BASE,STOCKS[k]);delete s.sw;Object.assign(P,s);first=true}
-stock=k;$('lookChip').textContent=Q.log?'Log':stockName();lookUI();buildCtls()}
+stock=k;shApply();$('lookChip').textContent=Q.log?'Log':stockName();lookUI();buildCtls()}
 function lookUI(){[...$('lmenu').querySelectorAll('.lr')].forEach(r=>{const on=r.dataset.k===stock;r.classList.toggle('on',on);r.firstChild.setAttribute('aria-pressed',on)});$('lnameT').textContent=Q.log?'Log':(stockName()||'Custom')}
 /* looks live in a short list behind the look name. Swiping the picture steps through them, as with styles in the iPhone camera. */
 function lmOpen(o){if(o)buildStocks();$('lmenu').classList.toggle('open',o);$('lname').setAttribute('aria-expanded',o)}
@@ -669,16 +672,14 @@ function typeUI(box){const N=['Film','Color film','Coarse','Digital'],r=el('div'
 function buildCtls(keep){const G=LAYERS[layer],pb=$('params'),ps=pb.scrollLeft;pb.textContent='';G.ctl.forEach((a,i)=>{const b=el('button','tb'+(i===par[layer]?' on':''),a[1]);b.setAttribute('aria-pressed',i===par[layer]);b.onclick=()=>{par[layer]=i;buildCtls();hap()};pb.appendChild(b)});pb.scrollLeft=ps;
 const box=$('ctls');box.textContent='';const a=G.ctl[par[layer]];if(a[0]==='@color')colorUI(box,keep);else if(a[0]==='@gtype')typeUI(box);else sliderUI(box,a[0]==='@amt'?(P.filter>0?'fstr':'gInt'):a[0],a[1],a[2],a[3])}
 function buildQual(){const box=$('qual');box.textContent='';const F=[12,18,24,30,60];
-const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=['Auto','45°','90°','180°','360°','Smear'],SHB=[.2,0,.08,.2,.45,1],T=['Off','Standard','Cinematic'];
-if(SHB[Q.shut]!==P.blurAmt){let bi=1;for(let i=1;i<6;i++)if(Math.abs(SHB[i]-P.blurAmt)<Math.abs(SHB[bi]-P.blurAmt))bi=i;Q.shut=bi}
+const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=SH.map(d=>d?'1/'+d:'Auto'),T=['Off','Standard','Cinematic'];
 
 const pick=(name,opts,cur,show,set)=>{const c=el('div','ctl'),lab=el('div','lab');lab.append(el('span','',name),el('span','val',show));const r=el('div','rowx');opts.forEach((o,i)=>{const b=el('button','pill'+(i===cur?' on':''),String(o));b.onclick=()=>{set(i);buildQual();buildCtls()};r.appendChild(b)});c.append(lab,r);box.appendChild(c)};
 pick('Resolution',RES,Q.res,RES[Q.res],i=>{Q.res=i;if(i===3)toast('4K is heavy for a web test and may stutter')});
-pick('Frame rate',F,F.indexOf(P.fps),P.fps+' fps',i=>{P.fps=F[i]});
-pick('Shutter (motion blur)',S,Q.shut,S[Q.shut],i=>{Q.shut=i;P.blurAmt=SHB[i]});
+pick('Frame rate',F,F.indexOf(P.fps),P.fps+' fps',i=>{P.fps=F[i];shApply()});
+pick('Shutter speed',S,Q.shut,S[Q.shut],i=>{Q.shut=i;if(i)shApply();else{const d=lookBase().blurAmt;P.blurAmt=typeof d==='number'?d:.2}});
 pick('Bitrate',RATE.map(r=>r[0]),Q.rate,RATE[Q.rate][1]/1e6+' Mbps',i=>{Q.rate=i});
 pick('Format',C,Q.codec,C[Q.codec],i=>{Q.codec=i;if(i===2)toast('ProRes needs the iPhone app. This web test records H.264 for now.');else if(i===1&&!recType(1).includes('hvc1'))toast('This browser cannot record HEVC, so it will use H.264.')});
-pick('Log',['Off','On'],Q.log,Q.log?'On':'Off',i=>{Q.log=i;first=true;document.body.classList.toggle('log',!!i);$('lookChip').textContent=i?'Log':(stockName()||'Custom');toast(i?'Log on: flat picture for grading. Looks, zoom and fisheye are off.':'Log off: looks and zoom are back')});
 box.appendChild(el('p','note','The two below are saved for the iPhone app. A web page cannot control them, so they do not change this test.'));
 pick('Bit depth',B,Q.bits,B[Q.bits],i=>{Q.bits=i});
 pick('Stabilization',T,Q.stab,T[Q.stab],i=>{Q.stab=i});
@@ -719,7 +720,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='36';
+const BUILD='37';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
