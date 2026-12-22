@@ -238,6 +238,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .le{flex:none;width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
 .lsep{padding:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .looks #gl{touch-action:none}
+#emode{color:rgba(255,255,255,.55)}#emode.auto{color:var(--acc)}
 .zoom .rw{position:static}#lens{display:none}.zoom .lens{top:calc(50% - 44px);width:172px;flex-direction:column;transform-origin:right center}
 .top{pointer-events:none}.top>*{pointer-events:auto}
 #lval{grid-column:3;justify-self:end;font-variant-numeric:tabular-nums;color:var(--acc)}
@@ -313,11 +314,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 </div>
 
 <div class="expo">
-<div id="ev" class="mat">Auto</div>
+<div id="ev" class="mat">0.0</div>
 <button id="eslider" class="mat" aria-label="Exposure. Slide to set it. It stays locked where you leave it.">
 <span class="track"></span><span class="detent"></span><span id="eknob"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
 </button>
-<button id="emode" class="mat" aria-label="Exposure is automatic. Tap to lock it.">Auto</button>
+<button id="emode" class="mat" aria-pressed="true" aria-label="Auto exposure is on. Tap to turn it off and hold this exposure.">Auto</button>
 </div>
 
 <div class="wb">
@@ -545,12 +546,15 @@ if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;vel=
 
 /* ---------- exposure: stays where it is placed ---------- */
 let ev=0,evLock=false;const es=$('eslider');
-function evUI(){$('eknob').style.transform='translateY('+(-ev/2*trav(es))+'px)';$('ev').textContent=evLock?(ev>0?'+':'')+ev.toFixed(1):'Auto';$('ev').classList.toggle('lock',evLock);const m=$('emode');m.textContent=evLock?'Locked':'Auto';m.classList.toggle('lock',evLock);m.setAttribute('aria-label',evLock?'Exposure is locked. Tap for automatic.':'Exposure is automatic. Tap to lock it.')}
+function evUI(){$('eknob').style.transform='translateY('+(-ev/2*trav(es))+'px)';const v=Math.round(ev*10)/10||0;$('ev').textContent=(v>0?'+':'')+v.toFixed(1);const m=$('emode');m.classList.toggle('auto',!evLock);m.setAttribute('aria-pressed',!evLock);m.setAttribute('aria-label',evLock?'Auto exposure is off. Tap to turn it on.':'Auto exposure is on. Tap to turn it off and hold this exposure.')}
+/* auto exposure: meter the picture and ease the exposure toward a middle brightness, so the slider and number show what auto is doing */
+const mcv=document.createElement('canvas');mcv.width=mcv.height=16;const mx=mcv.getContext('2d',{willReadFrequently:true});let mT=0;
+function meter(el){const n=performance.now();if(evLock||ed||n-mT<120)return;mT=n;try{mx.drawImage(el,0,0,16,16);const d=mx.getImageData(0,0,16,16).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722;const L=Math.max(.02,t/256/255),tg=Math.max(-2,Math.min(2,Math.log2(.45/L)*.5));ev+=(tg-ev)*.18;if(Math.abs(tg-ev)<.004)ev=tg;evUI()}catch(e){}}
 let esy=0,ev0=0;function evPtr(e){const r=es.getBoundingClientRect();ev=Math.round(Math.max(-1,Math.min(1,ev0/2+(esy-e.clientY)/FT))*20)/10;evLock=true;evUI()}
 let ed=false;es.addEventListener('pointerdown',e=>{es.setPointerCapture(e.pointerId);ed=true;esy=e.clientY;ev0=ev;evPtr(e)});
 es.addEventListener('pointermove',e=>{if(ed)evPtr(e)});es.addEventListener('pointerup',()=>ed=false);es.addEventListener('pointercancel',()=>ed=false);
 es.addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?.1:e.key==='ArrowDown'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
-$('emode').onclick=()=>{evLock=!evLock;if(!evLock)ev=0;evUI();toast(evLock?'Exposure locked. It will not change on its own.':'Exposure is automatic')};
+$('emode').onclick=()=>{evLock=!evLock;if(evLock)ev=Math.round(ev*10)/10||0;evUI();hap();toast(evLock?'Auto exposure off. It stays where it is.':'Auto exposure on')};
 /* ---------- white balance: presets or custom sliders ---------- */
 const SV=d=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const WBP=[['Auto',5500,0,'AWB'],['Sunlight',5500,0,SV('<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>')],['Cloudy',6500,5,SV('<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>')],['Shade',7500,10,SV('<path d="M3 11l9-7 9 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>')],['Tungsten',3200,0,SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')],['Fluorescent',4000,15,SV('<rect x="3" y="10" width="18" height="4" rx="2"/><path d="M6 6l1 2M12 5v3M18 6l-1 2M6 18l1-2M12 19v-3M18 18l-1-2"/>')]];
@@ -595,7 +599,7 @@ function arm(){}function show(){}function tuck(){}
 let lastT=0,acc=0,frame=0,t0=performance.now();
 function draw(){if(!glOK)return;fit();let el=demo,sw=960,shh=960;
 if(source==='demo')drawDemo((performance.now()-t0)/1000);else{if(vid.readyState<2||!vid.videoWidth)return;el=vid;sw=vid.videoWidth;shh=vid.videoHeight}
-gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el)}catch(e){return}
+meter(el);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,el)}catch(e){return}
 const W=cv.width,H=cv.height,wi=1-ri;gl.viewport(0,0,W,H);
 gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[wi].f);gl.useProgram(p1);gl.uniform1i(U(p1,'src'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fbo[ri].t);gl.uniform1i(U(p1,'prev'),1);
 gl.uniform1f(U(p1,'zoom'),Math.max(.5,Q.log?activeLens():x)/.5);gl.uniform1f(U(p1,'fish'),Q.log||!FISH?0:Math.max(0,Math.min(1,(.5-x)/.25)));gl.uniform1f(U(p1,'circ'),P.circ);gl.uniform1f(U(p1,'alpha'),first?1:Math.pow(.1,P.blurAmt));gl.uniform1f(U(p1,'sa'),sw/shh);gl.uniform1f(U(p1,'oa'),W/H);gl.uniform1f(U(p1,'mirror'),mirror);gl.uniform1f(U(p1,'ex'),Math.pow(2,ev));gl.uniform1f(U(p1,'wt'),Math.max(-1,Math.min(1,(WB.k-5500)/3500)));gl.uniform1f(U(p1,'wi'),WB.tint/100);
@@ -724,7 +728,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='38';
+const BUILD='39';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
