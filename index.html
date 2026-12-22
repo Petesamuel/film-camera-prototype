@@ -238,6 +238,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .le{flex:none;width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
 .lsep{padding:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .looks #gl{touch-action:none}
+.zoom .rw{position:static}#lens{display:none}.zoom .lens{top:calc(50% - 44px);width:172px;flex-direction:column;transform-origin:right center}
 .top{pointer-events:none}.top>*{pointer-events:auto}
 #lval{grid-column:3;justify-self:end;font-variant-numeric:tabular-nums;color:var(--acc)}
 #lsave{grid-column:1;justify-self:start;width:44px;height:44px;margin:-10px 0 -10px -13px;display:grid;place-items:center;filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
@@ -304,8 +305,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 </div>
 
 <div class="zoom">
-<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to choose a lens, or press and slide to zoom." aria-expanded="false">1.0×</button></div>
-<button id="slider" class="mat" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster.">
+<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to switch to the next lens, or press and slide to zoom.">1.0×</button></div>
+<button id="slider" class="mat" aria-expanded="false" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster. Tap for zoom speed and ease.">
 <span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><span class="w">W</span>
 </button>
 <button id="mode" class="mat" aria-label="Zoom mode: lens. Switch to digital zoom">Lens</button>
@@ -509,14 +510,15 @@ let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
 const EASE=[['Snap',.06],['Smooth',.25],['Glide',.7]];const SPEED=[['Slow',.3],['Medium',.8],['Fast',1.6]];let spd=1;
 const lensEl=$('lens');
 LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI()};lensEl.appendChild(b)});
-let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
+let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('slider').setAttribute('aria-expanded',o)}
+function nextLens(){const a=activeLens(),l=LENSES[(LENSES.indexOf(a)+1)%LENSES.length];lens=l;x=l;vel=0;first=true;zoomUI();hap(16)}
 const rd=$('read');let rdS=null,rdMoved=false;
 rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
-rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;if(!rdMoved){rdMoved=true;lensOpen(true)}
+rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;rdMoved=true;
 const min=zmin(),nx=Math.min(ZMAX,Math.max(min,rdS.z*Math.pow(2,d/80)));zt(x,nx);x=nx;vel=0;zoomUI()});
-rd.addEventListener('pointerup',()=>{if(!rdS)return;if(rdMoved){lt=setTimeout(()=>lensOpen(false),900)}else lensOpen(!$('lensPop').classList.contains('open'));rdS=null});
+rd.addEventListener('pointerup',()=>{if(!rdS)return;if(!rdMoved&&!Q.log)nextLens();rdS=null});
 rd.addEventListener('pointercancel',()=>{rdS=null});
-rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}});
+rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){nextLens();e.preventDefault()}});
 EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0])};$('ease').appendChild(b)});
 SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();toast('Zoom speed: '+e[0])};$('speed').appendChild(b)});
 function easeUI(){[...$('speed').children].forEach((b,i)=>{b.classList.toggle('on',i===spd);b.setAttribute('aria-pressed',i===spd);b.setAttribute('aria-label',SPEED[i][0]+' zoom speed')});[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
@@ -529,11 +531,13 @@ const sl=$('slider'),TRAVEL=52;
 const trav=e=>Math.max(20,e.offsetHeight/2-20),FT=190;let sy=0;
 function setDefl(d){defl=Math.max(-1,Math.min(1,d));const tv=trav(sl);$('knob').style.transform='translateY('+(-defl*tv)+'px)';const f=$('fill');f.style.height=Math.abs(defl)*tv+'px';if(defl>0){f.style.top='auto';f.style.bottom='50%'}else{f.style.top='50%';f.style.bottom='auto'}}
 function fromPointer(e){const r=sl.getBoundingClientRect();setDefl((sy-e.clientY)/FT)}
-sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);sl.classList.add('drag');sy=e.clientY;fromPointer(e)});
-sl.addEventListener('pointermove',e=>{if(sl.classList.contains('drag'))fromPointer(e)});
+let slT=0,slMv=false;
+sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);sl.classList.add('drag');sy=e.clientY;slT=performance.now();slMv=false;fromPointer(e)});
+sl.addEventListener('pointermove',e=>{if(sl.classList.contains('drag')){if(Math.abs(e.clientY-sy)>6)slMv=true;fromPointer(e)}});
 const rel=()=>{sl.classList.remove('drag');setDefl(0)};
-sl.addEventListener('pointerup',rel);sl.addEventListener('pointercancel',rel);
-sl.addEventListener('keydown',e=>{if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5);e.preventDefault()}if(e.key==='ArrowDown'){setDefl(e.shiftKey?-1:-.5);e.preventDefault()}});
+/* a tap on the knob opens zoom speed and ease; a drag zooms */
+sl.addEventListener('pointerup',()=>{const tapd=sl.classList.contains('drag')&&!slMv&&performance.now()-slT<350;rel();if(tapd){lensOpen(!$('lensPop').classList.contains('open'));hap()}});sl.addEventListener('pointercancel',rel);
+sl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5);e.preventDefault()}if(e.key==='ArrowDown'){setDefl(e.shiftKey?-1:-.5);e.preventDefault()}});
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
 function physics(dt){const m=Math.abs(defl);const mm=(m-.06)/.94,vmax=SPEED[spd][1];const target=m<.06||Q.log?0:Math.sign(defl)*(.04+(vmax-.04)*mm*mm);
 vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
@@ -720,7 +724,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='37';
+const BUILD='38';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
