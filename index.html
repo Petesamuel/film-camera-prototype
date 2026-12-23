@@ -238,6 +238,24 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .le{flex:none;width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
 .lsep{padding:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .looks #gl{touch-action:none}
+/* two wheels, like the command dials on a camera */
+#app .zoom,#app .expo{width:96px;height:96px;top:auto;bottom:calc(var(--sab) + 128px);display:block}
+#app .zoom{right:calc(var(--sar) + 14px)}#app .expo{left:calc(var(--sal) + 14px)}
+.wheel{position:relative;width:96px;height:96px;border-radius:50%;background:rgba(16,16,18,.38);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.14);touch-action:none;cursor:grab}
+.wheel.turn{cursor:grabbing}
+.ring{position:absolute;inset:0;width:96px;height:96px;pointer-events:none}
+.idx{position:absolute;left:50%;top:-3px;width:0;height:0;margin-left:-5px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--acc);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}
+.wc{position:absolute;left:19px;top:19px;width:58px;height:58px;border-radius:50%;background:rgba(40,40,44,.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 1px 4px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-touch-callout:none;touch-action:none}
+.wc b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;line-height:18px}
+.wc small{font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:10px}
+#read.dig small,#ecv.auto small{color:var(--acc)}
+.wc:active{background:rgba(58,58,62,.95)}
+.log .wheel{opacity:.4}
+#app #read{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;position:absolute;left:19px;top:19px;width:58px;height:58px;border-radius:50%;background:rgba(40,40,44,.9);text-shadow:none}#app #read:active{background:rgba(58,58,62,.95)}#read::after{display:none}
+#app .zoom .lens{right:0;top:auto;bottom:calc(100% + 10px);transform-origin:bottom right;background:rgba(18,18,20,.72)}
+#lmore{grid-column:1;justify-self:start;position:relative;height:24px;font-size:13px;font-weight:600;color:var(--acc);text-shadow:inherit}#lmore::after{content:"";position:absolute;inset:-10px -14px}
+#params .tb{padding:0 8px}
+.tb.mo{color:var(--acc)}
 #pause{display:none;-webkit-touch-callout:none;touch-action:none}
 .recording #pause{display:grid}.recording #lib{display:none}.nopause #pause{display:none!important}.nopause.recording #lib{display:block}
 #pause .re{display:none;width:16px;height:16px;border-radius:50%;background:var(--rec)}
@@ -294,7 +312,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .zoom,.expo{top:40px;bottom:40px;height:auto;transform:translateX(var(--tx,0px))}
 .bar{left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px);top:16px;bottom:16px;height:auto;display:block;pointer-events:none}
 .bar>*{position:absolute;pointer-events:auto}
-#lib,#pause{left:0;bottom:0}#trMenu{left:calc(var(--sal) + 24px);bottom:68px}#flip{left:0;top:50%;margin-top:-20px}
+#app .zoom,#app .expo{top:calc(50% - 48px);bottom:auto}#app .zoom{right:calc(var(--sar) + 112px)}#app .zoom .lens{right:106px;top:calc(50% - 66px);bottom:auto;transform-origin:right center}#app .expo{left:calc(var(--sal) + 88px)}#lib,#pause{left:0;bottom:0}#trMenu{left:calc(var(--sal) + 24px);bottom:68px}#flip{left:0;top:50%;margin-top:-20px}
 #photo{right:12px;top:0}#rec{right:0;top:50%;margin-top:-32px}#looksBtn{right:12px;bottom:0}
 }
 </style>
@@ -316,19 +334,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 </div>
 
 <div class="zoom">
-<div class="rw"><div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div><button id="read" class="mat" aria-label="Zoom amount. Tap to switch to the next lens, or press and slide to zoom.">1.0×</button></div>
-<button id="slider" class="mat" aria-expanded="false" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from center is faster. Tap for zoom speed and ease.">
-<span class="t">T</span><span class="track"></span><span id="fill"></span><span class="detent"></span><span id="knob"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span><span class="w">W</span>
-</button>
-<button id="mode" class="mat" aria-label="Zoom mode: lens. Switch to digital zoom">Lens</button>
+<div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="zmode" class="erow" role="group" aria-label="Zoom mode"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div>
+<div class="wheel" id="zw" tabindex="0" role="slider" aria-label="Zoom wheel. Turn it to zoom in or out."><svg id="zring" class="ring" aria-hidden="true" viewBox="-48 -48 96 96"></svg><i class="idx"></i><button id="read" class="wc" aria-expanded="false" aria-label="Zoom. Tap for the next lens. Hold for zoom options."><b id="zval">1.0×</b><small id="zsub">Zoom</small></button></div>
+<div hidden><button id="slider"><span class="track"></span><span id="fill"></span><span id="knob"></span></button><button id="mode">Lens</button></div>
 </div>
 
 <div class="expo">
-<div id="ev" class="mat">0.0</div>
-<button id="eslider" class="mat" aria-label="Exposure. Slide to set it. It stays locked where you leave it.">
-<span class="track"></span><span class="detent"></span><span id="eknob"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></span>
-</button>
-<button id="emode" class="mat" aria-pressed="true" aria-label="Auto exposure is on. Tap to turn it off and hold this exposure.">Auto</button>
+<div class="wheel" id="ew" tabindex="0" role="slider" aria-label="Exposure wheel. Turn it to make the picture brighter or darker."><svg id="ering" class="ring" aria-hidden="true" viewBox="-48 -48 96 96"></svg><i class="idx"></i><button id="ecv" class="wc" aria-pressed="true" aria-label="Exposure. Tap to turn auto exposure on or off."><b id="eval">0.0</b><small id="esub">Auto</small></button></div>
+<div hidden><div id="ev">0.0</div><button id="eslider"><span class="track"></span><span id="eknob"></span></button><button id="emode">Auto</button></div>
 </div>
 
 <div class="wb">
@@ -354,7 +367,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 
 <section id="tray" aria-label="Looks">
 <div id="lmenu" role="group" aria-label="Looks"></div>
-<div class="lhead"><button id="lname" aria-expanded="false" aria-label="Look. Tap for the list, or swipe the picture to change it."><span id="lnameT">Clean</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><span id="lval"></span></div>
+<div class="lhead"><button id="lmore" aria-pressed="false">More</button><button id="lname" aria-expanded="false" aria-label="Look. Tap for the list, or swipe the picture to change it."><span id="lnameT">Clean</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><span id="lval"></span></div>
 <div id="chips" class="tabs"></div>
 <div id="params" class="tabs"></div>
 <div id="ctls"></div>
@@ -416,6 +429,8 @@ const LAYERS=[
 {name:'Effects',ctl:[['hal','Halation',0,1],['bloom','Bloom',0,1],['ca','Fringe',0,1],['vig','Vignette',0,1],['weave','Weave',0,1],['flick','Flicker',0,1],['tape','Tape',0,1]]}
 ];
 const par=[0,0,0,0];
+const MACROS=[['@color','Color'],['@amt','Amount',0,1],['contrast','Contrast',.5,1.5],['grain','Grain',0,1],['@glow','Glow'],['@age','Age']];let more=false,mpar=0;
+const glowOf=p=>Math.min(1,Math.max(p.bloom||0,p.hal||0)/.7),ageOf=p=>Math.min(1,Math.max(p.dust||0,(p.scratch||0)/.6,(p.weave||0)/.6,(p.flick||0)/.5));
 /* haptics: Android vibrates. iPhone Safari has no vibrate call, so a hidden switch is toggled, which gives a tick on iOS 17.4 and later. */
 let hT=0;function hap(ms){const n=performance.now();if(n-hT<45)return;hT=n;try{if(navigator.vibrate){navigator.vibrate(ms||8);return}const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');l.appendChild(i);document.head.appendChild(l);l.click();document.head.removeChild(l)}catch(e){}}
 const ZT=[.5,1,1.5,2,3,4,5,7,10,15];function zt(a,b){for(const m of ZT)if((a-m)*(b-m)<0||(b===m&&a!==m)){hap(m===.5||m===1||m===2||m===5||m===15?16:7);return}}
@@ -460,7 +475,7 @@ c=mix(c,c*tH+tS*(1.-c),str);c=c*(1.-.25*fade)+.1*fade;
 vec3 f=c;l=L(c);
 if(filt==1)f=vec3(l);
 else if(filt==2)f=1.-c;
-else if(filt==3){float veg=smoothstep(.02,.16,c.g-c.b)*smoothstep(-.07,.03,c.g-c.r);float sky=smoothstep(.02,.2,c.b-max(c.r,c.g*.96));float ir=l+veg*(1.-l)*.82;ir*=1.-.5*sky;ir=clamp((ir-.5)*1.18+.5,0.,1.);f=vec3(ir)*mix(vec3(.8,.92,1.04),vec3(1.05,1.,.92),smoothstep(.15,.8,ir));f=mix(f,vec3(.4,.49,.56)*(.45+ir),sky*.55);}
+else if(filt==3){float veg=smoothstep(0.,.1,c.g-c.b)*smoothstep(-.1,0.,c.g-c.r);float sky=smoothstep(.01,.14,c.b-max(c.r,c.g*.94));float ir=clamp(c.r*.55+c.g*.95-c.b*.5,0.,1.);ir+=veg*(1.-ir)*.85;ir*=1.-.55*sky;ir=clamp((ir-.5)*1.25+.52,0.,1.);f=vec3(ir)*mix(vec3(.78,.9,1.02),vec3(1.06,1.,.9),smoothstep(.2,.75,ir));f+=(1.-smoothstep(0.,.45,ir))*vec3(.07,.03,-.01);f=mix(f,vec3(.3,.46,.58)*(.55+ir*.9),sky*.75);}
 else if(filt==4)f=vec3(l)*vec3(1.08,.9,.68);
 else if(filt==5)f=mix(vec3(.02,.1,.25),vec3(.85,.95,1.),l);
 else if(filt==6){f=mix(c,vec3(l),.6);f=(f-.5)*1.35+.5;}
@@ -544,22 +559,32 @@ let x=1,lens=1,mode='lens',defl=0,vel=0,atEnd=false,ease=1;
 const EASE=[['Snap',.06],['Smooth',.25],['Glide',.7]];const SPEED=[['Slow',.3],['Medium',.8],['Fast',1.6]];let spd=1;
 const lensEl=$('lens');
 LENSES.forEach(l=>{const b=document.createElement('button'),s=document.createElement('span');if(l===.25)s.innerHTML=FE;else s.textContent=String(l).replace('0.','.');b.appendChild(s);b.setAttribute('aria-label',l===.25?'Fisheye':l+' times lens');b.onclick=()=>{lens=l;x=l;vel=0;first=true;zoomUI()};lensEl.appendChild(b)});
-let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('slider').setAttribute('aria-expanded',o)}
-function nextLens(){const a=activeLens(),l=LENSES[(LENSES.indexOf(a)+1)%LENSES.length];lens=l;x=l;vel=0;first=true;zoomUI();hap(16)}
-const rd=$('read');let rdS=null,rdMoved=false;
-rd.addEventListener('pointerdown',e=>{rd.setPointerCapture(e.pointerId);rdS={x:e.clientX,y:e.clientY,z:x};rdMoved=false});
-rd.addEventListener('pointermove',e=>{if(!rdS||Q.log)return;const d=(rdS.y-e.clientY)+(e.clientX-rdS.x);if(!rdMoved&&Math.abs(d)<6)return;rdMoved=true;
-const min=zmin(),nx=Math.min(ZMAX,Math.max(min,rdS.z*Math.pow(2,d/80)));zt(x,nx);x=nx;vel=0;zoomUI()});
-rd.addEventListener('pointerup',()=>{if(!rdS)return;if(!rdMoved&&!Q.log)nextLens();rdS=null});
-rd.addEventListener('pointercancel',()=>{rdS=null});
+let lt;function lensOpen(o){clearTimeout(lt);$('lensPop').classList.toggle('open',o);$('read').setAttribute('aria-expanded',o)}
+function nextLens(){const a=activeLens(),l=LENSES[(LENSES.indexOf(a)+1)%LENSES.length];lens=l;x=l;zT=Math.log2(l);vel=0;first=true;zoomUI();hap(16)}
+/* a wheel: drag around it to turn it, like the command dial on a camera */
+function wheel(elm,onTurn,onStart){let a0=null;const ang=e=>{const r=elm.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+elm.addEventListener('pointerdown',e=>{if(e.target.closest('.wc'))return;elm.setPointerCapture(e.pointerId);a0=ang(e);elm.classList.add('turn');if(onStart)onStart()});
+elm.addEventListener('pointermove',e=>{if(a0==null)return;const a=ang(e);let d=a-a0;if(d>180)d-=360;if(d<-180)d+=360;a0=a;onTurn(d)});
+const end=()=>{a0=null;elm.classList.remove('turn')};elm.addEventListener('pointerup',end);elm.addEventListener('pointercancel',end)}
+{let t='';for(let i=0;i<48;i++){const a=i*7.5*Math.PI/180,big=i%4===0,r1=big?35.5:39.5,r2=45;t+='<line x1="'+(Math.sin(a)*r1).toFixed(2)+'" y1="'+(-Math.cos(a)*r1).toFixed(2)+'" x2="'+(Math.sin(a)*r2).toFixed(2)+'" y2="'+(-Math.cos(a)*r2).toFixed(2)+'" stroke="#fff" stroke-opacity="'+(big?.95:.55)+'" stroke-width="'+(big?1.4:1)+'" stroke-linecap="round"/>'}$('zring').innerHTML=t;$('ering').innerHTML=t}
+const WDEG=[200,110,60];let zT=0;
+const zClamp=()=>{zT=Math.max(Math.log2(zmin()),Math.min(Math.log2(ZMAX),zT))};
+wheel($('zw'),d=>{if(Q.log)return;zT+=d/WDEG[spd];zClamp()},()=>{zT=Math.log2(x)});
+$('zw').addEventListener('keydown',e=>{const d=e.key==='ArrowUp'||e.key==='ArrowRight'?.1:e.key==='ArrowDown'||e.key==='ArrowLeft'?-.1:0;if(d){zT+=d;zClamp();e.preventDefault()}});
+const rd=$('read');let rdH=0,rdHeld=false;
+rd.addEventListener('pointerdown',()=>{rdHeld=false;clearTimeout(rdH);rdH=setTimeout(()=>{rdHeld=true;lensOpen(true);zmUI();hap(18)},420)});
+rd.addEventListener('pointerup',()=>{clearTimeout(rdH);if(rdHeld)return;if($('lensPop').classList.contains('open')){lensOpen(false);return}if(!Q.log)nextLens()});
+rd.addEventListener('pointercancel',()=>clearTimeout(rdH));rd.addEventListener('contextmenu',e=>e.preventDefault());
 rd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){nextLens();e.preventDefault()}});
-EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();toast('Zoom ease: '+e[0])};$('ease').appendChild(b)});
-SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();toast('Zoom speed: '+e[0])};$('speed').appendChild(b)});
+EASE.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0];b.appendChild(sp);b.onclick=()=>{ease=i;easeUI();hap();toast('Zoom ease: '+e[0])};$('ease').appendChild(b)});
+SPEED.forEach((e,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=e[0]==='Medium'?'Med':e[0];b.appendChild(sp);b.onclick=()=>{spd=i;easeUI();hap();toast('Zoom speed: '+e[0])};$('speed').appendChild(b)});
+function zmUI(){[...$('zmode').children].forEach((b,i)=>{const on=(i===1)===(mode==='digital');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+['Lens','Digital'].forEach((n,i)=>{const b=document.createElement('button'),sp=document.createElement('span');sp.textContent=n;b.appendChild(sp);b.onclick=()=>{if((i===1)!==(mode==='digital'))$('mode').click();zT=Math.log2(Math.max(zmin(),x));zmUI()};$('zmode').appendChild(b)});
 function easeUI(){[...$('speed').children].forEach((b,i)=>{b.classList.toggle('on',i===spd);b.setAttribute('aria-pressed',i===spd);b.setAttribute('aria-label',SPEED[i][0]+' zoom speed')});[...$('ease').children].forEach((b,i)=>{b.classList.toggle('on',i===ease);b.setAttribute('aria-pressed',i===ease);b.setAttribute('aria-label',EASE[i][0]+' zoom ease')})}
 function activeLens(){if(mode==='digital')return lens;let a=LENSES[0];for(const l of LENSES)if(x>=l-1e-3)a=l;return a}
 function zoomUI(){const a=activeLens();[...lensEl.children].forEach((b,i)=>b.classList.toggle('on',LENSES[i]===a));
 const dig=mode==='digital'?x>lens*1.01:x>5.01;$('read').classList.toggle('dig',dig);
-$('read').textContent=(x<10?x.toFixed(1):x<1000?Math.round(x):(x/1000).toFixed(1)+'k')+'×'}
+$('zval').textContent=(x<10?x.toFixed(1):Math.round(x))+'×';$('zsub').textContent=mode==='digital'?'Digital':'Zoom';$('zring').style.transform='rotate('+(Math.log2(x)*110).toFixed(2)+'deg)';$('zw').setAttribute('aria-valuetext',$('zval').textContent)}
 $('mode').onclick=()=>{if(mode==='lens'){lens=activeLens();mode='digital'}else mode='lens';const d=mode==='digital';$('mode').textContent=d?'Digital':'Lens';$('mode').classList.toggle('dig',d);$('mode').setAttribute('aria-label','Zoom mode: '+mode+'. Switch to '+(d?'lens':'digital')+' zoom');toast(d?'Digital zoom: stays on the '+lname(lens)+' lens':'Lens zoom: moves through the lenses, then digital');zoomUI()};
 const sl=$('slider'),TRAVEL=52;
 const trav=e=>Math.max(20,e.offsetHeight/2-20),FT=190;let sy=0;
@@ -573,13 +598,19 @@ const rel=()=>{sl.classList.remove('drag');setDefl(0)};
 sl.addEventListener('pointerup',()=>{const tapd=sl.classList.contains('drag')&&!slMv&&performance.now()-slT<350;rel();if(tapd){lensOpen(!$('lensPop').classList.contains('open'));hap()}});sl.addEventListener('pointercancel',rel);
 sl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){lensOpen(!$('lensPop').classList.contains('open'));e.preventDefault()}if(e.key==='ArrowUp'){setDefl(e.shiftKey?1:.5);e.preventDefault()}if(e.key==='ArrowDown'){setDefl(e.shiftKey?-1:-.5);e.preventDefault()}});
 sl.addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown')setDefl(0)});
-function physics(dt){const m=Math.abs(defl);const mm=(m-.06)/.94,vmax=SPEED[spd][1];const target=m<.06||Q.log?0:Math.sign(defl)*(.04+(vmax-.04)*mm*mm);
+function physics(dt){{const lx=Math.log2(x);if(Math.abs(zT-lx)>1e-4&&!Q.log){let nl=lx+(zT-lx)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(zT-nl)<.003)nl=zT;const nx=Math.pow(2,nl);zt(x,nx);x=nx;zoomUI()}}
+const m=Math.abs(defl);const mm=(m-.06)/.94,vmax=SPEED[spd][1];const target=m<.06||Q.log?0:Math.sign(defl)*(.04+(vmax-.04)*mm*mm);
 vel+=(target-vel)*(1-Math.exp(-dt/EASE[ease][1]));if(Math.abs(vel)<1e-3&&target===0)vel=0;
 if(vel!==0){const min=zmin();let nx=x*Math.pow(2,vel*dt);if(nx<=min){nx=min;vel=Math.max(vel,0)}if(nx>=ZMAX){nx=ZMAX;vel=Math.min(vel,0)}zt(x,nx);x=nx;zoomUI()}}
 
 /* ---------- exposure: stays where it is placed ---------- */
 let ev=0,evLock=false;const es=$('eslider');
-function evUI(){$('eknob').style.transform='translateY('+(-ev/2*trav(es))+'px)';const v=Math.round(ev*10)/10||0;$('ev').textContent=(v>0?'+':'')+v.toFixed(1);const m=$('emode');m.classList.toggle('auto',!evLock);m.setAttribute('aria-pressed',!evLock);m.setAttribute('aria-label',evLock?'Auto exposure is off. Tap to turn it on.':'Auto exposure is on. Tap to turn it off and hold this exposure.')}
+function evUI(){$('eknob').style.transform='translateY('+(-ev/2*trav(es))+'px)';const v=Math.round(ev*10)/10||0;$('ev').textContent=(v>0?'+':'')+v.toFixed(1);$('eval').textContent=$('ev').textContent;$('esub').textContent=evLock?'Manual':'Auto';$('ecv').classList.toggle('auto',!evLock);$('ecv').setAttribute('aria-pressed',!evLock);$('ering').style.transform='rotate('+(ev*60).toFixed(2)+'deg)';$('ew').setAttribute('aria-valuetext',$('ev').textContent+(evLock?'':' auto'));const m=$('emode');m.classList.toggle('auto',!evLock);m.setAttribute('aria-pressed',!evLock);m.setAttribute('aria-label',evLock?'Auto exposure is off. Tap to turn it on.':'Auto exposure is on. Tap to turn it off and hold this exposure.')}
+let evR=0,evC=0;
+wheel($('ew'),d=>{evR=Math.max(-2,Math.min(2,evR+d/60));const n=Math.round(evR*10)/10||0;if(n!==ev){ev=n;const c=Math.round(ev*3);if(c!==evC){evC=c;hap(ev===0?16:7)}}evLock=true;evUI()},()=>{evR=ev;evC=Math.round(ev*3);ed=true});
+$('ew').addEventListener('pointerup',()=>{ed=false});$('ew').addEventListener('pointercancel',()=>{ed=false});
+$('ew').addEventListener('keydown',e=>{const d=e.key==='ArrowUp'||e.key==='ArrowRight'?.1:e.key==='ArrowDown'||e.key==='ArrowLeft'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
+$('ecv').onclick=()=>$('emode').click();
 /* auto exposure: meter the picture and ease the exposure toward a middle brightness, so the slider and number show what auto is doing */
 const mcv=document.createElement('canvas');mcv.width=mcv.height=16;const mx=mcv.getContext('2d',{willReadFrequently:true});let mT=0;
 function meter(el){const n=performance.now();if(evLock||ed||n-mT<120)return;mT=n;try{mx.drawImage(el,0,0,16,16);const d=mx.getImageData(0,0,16,16).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722;const L=Math.max(.02,t/256/255),tg=Math.max(-2,Math.min(2,Math.log2(.45/L)*.5));ev+=(tg-ev)*.18;if(Math.abs(tg-ev)<.004)ev=tg;evUI()}catch(e){}}
@@ -689,7 +720,8 @@ let swp=null,swDone=0;
 cv.addEventListener('pointerdown',e=>{swp=$('tray').classList.contains('open')?{x:e.clientX,y:e.clientY}:null});
 cv.addEventListener('pointerup',e=>{if(!swp)return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;swp=null;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.4){swDone=performance.now();stepLook(dx<0?1:-1)}});
 cv.addEventListener('pointercancel',()=>{swp=null});
-function buildChips(){const box=$('chips');box.textContent='';LAYERS.forEach((G,i)=>{const b=el('button','tb'+(i===layer?' on':''),G.name);b.setAttribute('aria-pressed',i===layer);b.onclick=()=>{layer=i;buildChips();buildCtls();hap()};box.appendChild(b)})}
+function buildChips(){const box=$('chips');box.textContent='';box.hidden=!more;if(!more)return;LAYERS.forEach((G,i)=>{const b=el('button','tb'+(i===layer?' on':''),G.name);b.setAttribute('aria-pressed',i===layer);b.onclick=()=>{layer=i;buildChips();buildCtls();hap()};box.appendChild(b)});}
+$('lmore').onclick=()=>{more=!more;$('lmore').textContent=more?'Less':'More';$('lmore').setAttribute('aria-pressed',more);buildChips();buildCtls();hap()};
 /* double tap a slider to send it back to its default, as in Adobe apps */
 function dbl(elm,fn){let t=0,px=0,py=0,hold=false;elm.addEventListener('pointerdown',e=>{const n=performance.now();if(n-t<340&&Math.abs(e.clientX-px)<28&&Math.abs(e.clientY-py)<28){hold=true;fn();t=0}else{t=n;px=e.clientX;py=e.clientY}});
 elm.addEventListener('input',e=>{if(hold){e.stopImmediatePropagation();fn()}},true);
@@ -711,8 +743,10 @@ for(let i=1;i<7;i++)add('',FSW[i],FILTERS[i]==='B&W'?'Black and white':FILTERS[i
 DUOS.forEach(d=>{const m=P.duoA===d[1]&&P.duoB===d[2],v=P.duoA===d[2]&&P.duoB===d[1],on=cur==='d'&&(m||v);add('','linear-gradient(135deg,'+(on?P.duoA:d[1])+','+(on?P.duoB:d[2])+')',d[0]+' duotone',on,o=>{if(o){const t=P.duoA;P.duoA=P.duoB;P.duoB=t}else{P.duoA=d[1];P.duoB=d[2]}P.filter=7;if(!P.fstr)P.fstr=1})});
 box.appendChild(r);$('lval').textContent=nm;r.scrollLeft=keep?swS:(onEl?onEl.offsetLeft+onEl.offsetWidth/2-r.clientWidth/2:0);swS=r.scrollLeft;r.addEventListener('scroll',()=>{swS=r.scrollLeft},{passive:true})}
 function typeUI(box){const N=['Film','Color film','Coarse','Digital'],r=el('div','tabs');r.style.width='100%';N.forEach((n,i)=>{const b=el('button','tb'+(P.gtype===i?' on':''),n);b.setAttribute('aria-pressed',P.gtype===i);b.onclick=()=>{P.gtype=i;hap();buildCtls(true)};r.appendChild(b)});box.appendChild(r);$('lval').textContent=N[P.gtype]||''}
-function buildCtls(keep){const G=LAYERS[layer],pb=$('params'),ps=pb.scrollLeft;pb.textContent='';G.ctl.forEach((a,i)=>{const b=el('button','tb'+(i===par[layer]?' on':''),a[1]);b.setAttribute('aria-pressed',i===par[layer]);b.onclick=()=>{par[layer]=i;buildCtls();hap()};pb.appendChild(b)});pb.scrollLeft=ps;
-const box=$('ctls');box.textContent='';const a=G.ctl[par[layer]];if(a[0]==='@color')colorUI(box,keep);else if(a[0]==='@gtype')typeUI(box);else sliderUI(box,a[0]==='@amt'?(P.filter>0?'fstr':'gInt'):a[0],a[1],a[2],a[3])}
+function macroUI(box,name,get,set){const r=el('input');r.type='range';r.min=0;r.max=1;r.step=.01;r.value=get(P);r.setAttribute('aria-label',name);const fm=()=>$('lval').textContent=Math.round(+r.value*100)+'%';let pv=+r.value;r.oninput=()=>{const v=+r.value;if(v!==pv&&(v<=0||v>=1))hap();pv=v;set(v);fm()};fm();dbl(r,()=>{const d=get(lookBase());set(d);r.value=d;pv=d;fm()});box.appendChild(r)}
+function buildCtls(keep){const G=LAYERS[layer],list=more?G.ctl:MACROS,sel=more?par[layer]:mpar,pb=$('params'),ps=pb.scrollLeft;pb.textContent='';list.forEach((a,i)=>{const b=el('button','tb'+(i===sel?' on':''),a[1]);b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{if(more)par[layer]=i;else mpar=i;buildCtls();hap()};pb.appendChild(b)});
+pb.scrollLeft=ps;
+const box=$('ctls');box.textContent='';const a=list[sel];if(a[0]==='@color')colorUI(box,keep);else if(a[0]==='@gtype')typeUI(box);else if(a[0]==='@glow')macroUI(box,'Glow',glowOf,v=>{P.bloom=v*.7;P.hal=v*.7});else if(a[0]==='@age')macroUI(box,'Age',ageOf,v=>{P.dust=v;P.scratch=v*.6;P.weave=v*.6;P.flick=v*.5});else sliderUI(box,a[0]==='@amt'?(P.filter>0?'fstr':'gInt'):a[0],a[1],a[2],a[3])}
 function buildQual(){const box=$('qual');box.textContent='';const F=[12,18,24,30,60];
 const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=SH.map(d=>d?'1/'+d:'Auto'),T=['Off','Standard','Cinematic'];
 
@@ -775,7 +809,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='40';
+const BUILD='41';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
