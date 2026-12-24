@@ -238,6 +238,30 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .le{flex:none;width:44px;height:44px;display:grid;place-items:center;color:rgba(255,255,255,.7)}
 .lsep{padding:10px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55)}
 .looks #gl{touch-action:none}
+#qual .rowx{flex-wrap:wrap;overflow:visible}
+/* frame guide menu */
+.gp{width:196px;border-radius:12px;background:rgba(18,18,20,.72)}
+.gp button{height:40px;min-width:0;text-align:center;font-weight:500}
+.gp button.on{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+.gop{grid-column:1/3;display:flex;align-items:center;gap:10px;height:44px;padding:0 10px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.gop input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:44px;margin:0;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.85)) center/100% 2px no-repeat}
+.gop input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.gop input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+.gop input::-moz-range-track{background:none}
+/* the three control styles */
+.stp,.alt{display:none}
+.stp{width:44px;height:44px;border-radius:var(--r);place-items:center;flex:none;-webkit-touch-callout:none;touch-action:none}
+.stp.down{background:rgba(255,255,255,.3)}
+body:not(.ctl-wheel) #app .zoom,body:not(.ctl-wheel) #app .expo{width:52px;display:flex;flex-direction:column;align-items:center;gap:6px}
+body:not(.ctl-wheel) #app .wheel{width:52px;height:44px;flex:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;cursor:default}
+body:not(.ctl-wheel) .ring,body:not(.ctl-wheel) .idx{display:none}
+body:not(.ctl-wheel) #app .wc,body:not(.ctl-wheel) #app #read{position:static;width:52px;height:44px;border-radius:var(--r);background:rgba(16,16,18,.42);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+body.ctl-slider #app .zoom,body.ctl-slider #app .expo{height:min(46vh,380px);bottom:calc(var(--sab) + 132px)}
+body.ctl-slider .alt{display:block;flex:1;min-height:0;width:44px}
+body.ctl-slider #app .zoom .lens{right:60px;top:0;bottom:auto;transform-origin:right top}
+body.ctl-btn #app .zoom,body.ctl-btn #app .expo{height:auto}
+body.ctl-btn .stp{display:grid}
+body.ctl-btn #zin,body.ctl-btn #ein{order:0}body.ctl-btn .wheel{order:1}body.ctl-btn #zout,body.ctl-btn #eout{order:2}
 /* looks: a small glass panel. Six tools, then one bar of dials. */
 #app #tray{left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--sab) + 112px);padding:8px;gap:0;border-radius:16px;background:rgba(22,22,24,.52);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.28);text-shadow:none}
 #app #tray::before{display:none}
@@ -339,7 +363,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .zoom,.expo{top:40px;bottom:40px;height:auto;transform:translateX(var(--tx,0px))}
 .bar{left:calc(var(--sal) + 24px);right:calc(var(--sar) + 24px);top:16px;bottom:16px;height:auto;display:block;pointer-events:none}
 .bar>*{position:absolute;pointer-events:auto}
-#app #tray{left:calc(var(--sal) + 84px);right:calc(var(--sar) + 124px);bottom:8px;padding:6px 8px}#app .zoom,#app .expo{top:calc(50% - 48px);bottom:auto}#app .zoom{right:calc(var(--sar) + 112px)}#app .zoom .lens{right:106px;top:calc(50% - 66px);bottom:auto;transform-origin:right center}#app .expo{left:calc(var(--sal) + 88px)}#lib,#pause{left:0;bottom:0}#trMenu{left:calc(var(--sal) + 24px);bottom:68px}#flip{left:0;top:50%;margin-top:-20px}
+#app #tray{left:calc(var(--sal) + 84px);right:calc(var(--sar) + 124px);bottom:8px;padding:6px 8px}#app .zoom,#app .expo{top:calc(50% - 48px);bottom:auto}#app .zoom{right:calc(var(--sar) + 112px)}body.ctl-slider #app .zoom,body.ctl-slider #app .expo{top:72px;bottom:24px;height:auto}body.ctl-btn #app .zoom,body.ctl-btn #app .expo{top:calc(50% - 72px)}body.ctl-btn #app .zoom .lens{right:60px;top:calc(50% - 66px);bottom:auto}#app .zoom .lens{right:106px;top:calc(50% - 66px);bottom:auto;transform-origin:right center}#app .expo{left:calc(var(--sal) + 88px)}#lib,#pause{left:0;bottom:0}#trMenu{left:calc(var(--sal) + 24px);bottom:68px}#flip{left:0;top:50%;margin-top:-20px}
 #photo{right:12px;top:0}#rec{right:0;top:50%;margin-top:-32px}#looksBtn{right:12px;bottom:0}
 }
 </style>
@@ -363,12 +387,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <div class="zoom">
 <div class="lens mat" id="lensPop"><div id="lens" class="lrow"></div><div id="zmode" class="erow" role="group" aria-label="Zoom mode"></div><div id="speed" class="erow" role="group" aria-label="Zoom speed"></div><div id="ease" class="erow" role="group" aria-label="Zoom ease"></div></div>
 <div class="wheel" id="zw" tabindex="0" role="slider" aria-label="Zoom wheel. Turn it to zoom in or out."><svg id="zring" class="ring" aria-hidden="true" viewBox="-48 -48 96 96"></svg><i class="idx"></i><button id="read" class="wc" aria-expanded="false" aria-label="Zoom. Tap for the next lens. Hold for zoom options."><b id="zval">1.0×</b><small id="zsub">Zoom</small></button></div>
-<div hidden><button id="slider"><span class="track"></span><span id="fill"></span><span id="knob"></span></button><button id="mode">Lens</button></div>
+<button id="zin" class="stp mat" aria-label="Zoom in. Hold to keep zooming."><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" class="stp mat" aria-label="Zoom out. Hold to keep zooming."><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+<button id="slider" class="alt" aria-label="Zoom slider. Push up to zoom in, down to zoom out. Further from the middle is faster."><span class="track"></span><span id="fill"></span><span id="knob"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></span></button><div hidden><button id="mode">Lens</button></div>
 </div>
 
 <div class="expo">
 <div class="wheel" id="ew" tabindex="0" role="slider" aria-label="Exposure wheel. Turn it to make the picture brighter or darker."><svg id="ering" class="ring" aria-hidden="true" viewBox="-48 -48 96 96"></svg><i class="idx"></i><button id="ecv" class="wc" aria-pressed="true" aria-label="Exposure. Tap to turn auto exposure on or off."><b id="eval">0.0</b><small id="esub">Auto</small></button></div>
-<div hidden><div id="ev">0.0</div><button id="eslider"><span class="track"></span><span id="eknob"></span></button><button id="emode">Auto</button></div>
+<button id="ein" class="stp mat" aria-label="Brighter"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="eout" class="stp mat" aria-label="Darker"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+<button id="eslider" class="alt" aria-label="Exposure slider. Slide to set it. Double tap for auto."><span class="track"></span><span id="eknob"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></span></button><div hidden><div id="ev">0.0</div><button id="emode">Auto</button></div>
 </div>
 
 <div class="wb">
@@ -470,7 +496,7 @@ const SH=[0,8,15,30,60,125,250,500];
 function shApply(){if(!Q.shut)return;const f=P.fps/SH[Q.shut],K=[[.125,0],[.25,.08],[.5,.2],[1,.45],[3,1]];let v=f<=K[0][0]?0:1;for(let i=1;i<K.length;i++)if(f<=K[i][0]&&f>K[i-1][0]){v=K[i-1][1]+(K[i][1]-K[i-1][1])*(f-K[i-1][0])/(K[i][0]-K[i-1][0]);break}P.blurAmt=v;first=true}
 const RATE=[['Low',4e6],['Standard',8e6],['High',16e6],['Max',40e6]];
 const recType=c=>{const ok=t=>{try{return !!window.MediaRecorder&&MediaRecorder.isTypeSupported(t)}catch(e){return false}};return (c===1?['video/mp4;codecs=hvc1','video/mp4;codecs=hev1']:[]).concat(['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm']).find(ok)||''};
-const Q={res:1,log:0,bits:0,codec:0,rate:1,shut:0,stab:1},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
+const Q={res:1,log:0,bits:0,codec:0,rate:1,shut:0,stab:1,ctl:0},RES=['480p','720p','1080p','4K'],RESPX=[854,1280,1920,3840];
 
 /* ---------- WebGL ---------- */
 const VS='attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
@@ -642,6 +668,17 @@ wheel($('ew'),d=>{evR=Math.max(-2,Math.min(2,evR+d/60));const n=Math.round(evR*1
 $('ew').addEventListener('pointerup',()=>{ed=false});$('ew').addEventListener('pointercancel',()=>{ed=false});
 $('ew').addEventListener('keydown',e=>{const d=e.key==='ArrowUp'||e.key==='ArrowRight'?.1:e.key==='ArrowDown'||e.key==='ArrowLeft'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
 $('ecv').onclick=()=>$('emode').click();
+/* three ways to work zoom and exposure: wheels, sliders or plus and minus buttons. The person picks one in Settings. */
+const CTL=['Wheels','Sliders','Buttons'];
+function applyCtl(){const b=document.body;b.classList.remove('ctl-wheel','ctl-slider','ctl-btn');b.classList.add(['ctl-wheel','ctl-slider','ctl-btn'][Q.ctl]||'ctl-wheel');try{localStorage.setItem('filmcam.ctl',String(Q.ctl))}catch(e){}lensOpen(false);requestAnimationFrame(()=>{zTurn(0);evUI()})}
+try{const c=+localStorage.getItem('filmcam.ctl');if(c===1||c===2)Q.ctl=c}catch(e){}
+function holdBtn(b,start,stop){b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);b.classList.add('down');start()});const en=()=>{b.classList.remove('down');stop()};b.addEventListener('pointerup',en);b.addEventListener('pointercancel',en);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){start();setTimeout(stop,260);e.preventDefault()}})}
+holdBtn($('zin'),()=>{if(!Q.log){setDefl(.7);hap()}},()=>setDefl(0));
+holdBtn($('zout'),()=>{if(!Q.log){setDefl(-.7);hap()}},()=>setDefl(0));
+let eRep=0;const eStep=d=>{const n=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10||0;if(n!==ev||!evLock){ev=n;evLock=true;evUI();hap(ev===0?16:6)}},eStop=()=>{clearTimeout(eRep);clearInterval(eRep)};
+holdBtn($('ein'),()=>{eStep(.1);eStop();eRep=setTimeout(()=>{eRep=setInterval(()=>eStep(.1),110)},380)},eStop);
+holdBtn($('eout'),()=>{eStep(-.1);eStop();eRep=setTimeout(()=>{eRep=setInterval(()=>eStep(-.1),110)},380)},eStop);
+applyCtl();
 /* auto exposure: meter the picture and ease the exposure toward a middle brightness, so the slider and number show what auto is doing */
 const mcv=document.createElement('canvas');mcv.width=mcv.height=16;const mx=mcv.getContext('2d',{willReadFrequently:true});let mT=0;
 function meter(el){const n=performance.now();if(evLock||ed||n-mT<120)return;mT=n;try{mx.drawImage(el,0,0,16,16);const d=mx.getImageData(0,0,16,16).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722;const L=Math.max(.02,t/256/255),tg=Math.max(-2,Math.min(2,Math.log2(.45/L)*.5));ev+=(tg-ev)*.18;if(Math.abs(tg-ev)<.004)ev=tg;evUI()}catch(e){}}
@@ -665,24 +702,25 @@ dbl($('wbK'),()=>{WB.k=5500;WB.preset=WB.tint===0?'Auto':'Custom';wbUI()});
 dbl($('wbT'),()=>{WB.tint=0;WB.preset=WB.k===5500?'Auto':'Custom';wbUI()});
 dbl(es,()=>{ev=0;evLock=false;ed=false;evUI()});
 /* ---------- frame guides: the only thing left on a cleared screen ---------- */
-const GUIDES=['Off','Cross','2×2','3×3','Fibonacci','16:9','9:16','4:3','1:1','4:5','2.39:1'];let guide=3;
+const GUIDES=['Off','Cross','2×2','3×3','Fibonacci','16:9','9:16','4:3','1:1','4:5','2.39:1'];let guide=3,gOp=.42;try{const o=+localStorage.getItem('filmcam.gop');if(o>=.1&&o<=1)gOp=o}catch(e){}
 function drawGuides(){const g=$('guides'),W=g.clientWidth,H=g.clientHeight;let d='',dim='';const Ln=(x1,y1,x2,y2)=>{d+='M'+x1+' '+y1+'L'+x2+' '+y2};
 const rect=r=>{let w=W-2,h=w/r;if(h>H-2){h=H-2;w=h*r}const x=(W-w)/2,y=(H-h)/2;d+='M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z';dim='M0 0h'+W+'v'+H+'h'+(-W)+'zM'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'z'};
 const n=GUIDES[guide];
 if(n==='Cross'){Ln(W/2-14,H/2,W/2+14,H/2);Ln(W/2,H/2-14,W/2,H/2+14)}
 else if(n==='2×2'){Ln(W/2,0,W/2,H);Ln(0,H/2,W,H/2)}
 else if(n==='3×3'){for(const f of [1/3,2/3]){Ln(W*f,0,W*f,H);Ln(0,H*f,W,H*f)}}
-else if(n==='Fibonacci'){const k=.618,T=H>W,pt=(px,py)=>T?py+' '+px:px+' '+py,rd=(ra,rb)=>T?rb+' '+ra:ra+' '+rb,sw=T?0:1,sg=(x1,y1,x2,y2)=>{d+='M'+pt(x1,y1)+'L'+pt(x2,y2)};let x=0,y=0,w=T?H:W,h=T?W:H;d+='M'+pt(x,y+h);
+else if(n==='Fibonacci'){const k=.618034,T=H>W,pt=(px,py)=>T?py+' '+px:px+' '+py,rd=(ra,rb)=>T?rb+' '+ra:ra+' '+rb,sw=T?0:1,sg=(x1,y1,x2,y2)=>{d+='M'+pt(x1,y1)+'L'+pt(x2,y2)};const LL=T?H:W,SS=T?W:H;let w=Math.min(LL-2,(SS-2)*1.618034),h=w/1.618034,x=(LL-w)/2,y=(SS-h)/2;sg(x,y,x+w,y);sg(x+w,y,x+w,y+h);sg(x+w,y+h,x,y+h);sg(x,y+h,x,y);d+='M'+pt(x,y+h);
 for(let i=0;i<10;i++){const m=i%4;if(m===0){const w1=w*k;d+='A'+rd(w1,h)+' 0 0 '+sw+' '+pt(x+w1,y);sg(x+w1,y,x+w1,y+h);d+='M'+pt(x+w1,y);x+=w1;w-=w1}
 else if(m===1){const h1=h*k;d+='A'+rd(w,h1)+' 0 0 '+sw+' '+pt(x+w,y+h1);sg(x,y+h1,x+w,y+h1);d+='M'+pt(x+w,y+h1);y+=h1;h-=h1}
 else if(m===2){const w1=w*k;d+='A'+rd(w1,h)+' 0 0 '+sw+' '+pt(x+w-w1,y+h);sg(x+w-w1,y,x+w-w1,y+h);d+='M'+pt(x+w-w1,y+h);w-=w1}
 else{const h1=h*k;d+='A'+rd(w,h1)+' 0 0 '+sw+' '+pt(x,y+h-h1);sg(x,y+h-h1,x+w,y+h-h1);d+='M'+pt(x,y+h-h1);h-=h1}}}
 else if(n==='16:9')rect(16/9);else if(n==='9:16')rect(9/16);else if(n==='4:3')rect(4/3);else if(n==='1:1')rect(1);else if(n==='4:5')rect(4/5);else if(n==='2.39:1')rect(2.39);
-g.innerHTML=d?'<svg width="'+W+'" height="'+H+'">'+(dim?'<path d="'+dim+'" fill="rgba(72,72,72,.5)" fill-rule="evenodd"/>':'')+'<path d="'+d+'" fill="none" stroke="rgba(255,255,255,.42)" stroke-width="1"/></svg>':''}
+g.innerHTML=d?'<svg width="'+W+'" height="'+H+'">'+(dim?'<path d="'+dim+'" fill="rgba(72,72,72,'+Math.min(.9,gOp*1.2).toFixed(2)+')" fill-rule="evenodd"/>':'')+'<path d="'+d+'" fill="none" stroke="rgba(255,255,255,'+gOp.toFixed(2)+')" stroke-width="1"/></svg>':''}
 function gOpen(o){$('gPanel').classList.toggle('open',o);$('gBtn').setAttribute('aria-expanded',o)}
-GUIDES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{guide=i;gUI();drawGuides();gOpen(false)};$('gPanel').appendChild(b)});
-function gUI(){[...$('gPanel').children].forEach((b,i)=>{b.classList.toggle('on',i===guide);b.setAttribute('aria-pressed',i===guide)});$('gBtn').setAttribute('aria-label','Frame guide: '+GUIDES[guide]+'. Tap to change.')}
-$('gBtn').onclick=()=>{hap();guide=(guide+1)%GUIDES.length;gUI();drawGuides();toast('Frame guide: '+GUIDES[guide])};
+GUIDES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{guide=i;gUI();drawGuides();hap()};$('gPanel').appendChild(b)});
+{const r=document.createElement('label');r.className='gop';const t=document.createElement('span');t.textContent='Opacity';const i=document.createElement('input');i.type='range';i.min=.1;i.max=1;i.step=.01;i.value=gOp;i.setAttribute('aria-label','Guide opacity');i.oninput=()=>{gOp=+i.value;drawGuides();try{localStorage.setItem('filmcam.gop',String(gOp))}catch(e){}};r.append(t,i);$('gPanel').appendChild(r)}
+function gUI(){[...$('gPanel').querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i===guide);b.setAttribute('aria-pressed',i===guide)});$('gBtn').setAttribute('aria-label','Frame guide: '+GUIDES[guide]+'. Tap to change.')}
+$('gBtn').onclick=()=>{hap();gOpen(!$('gPanel').classList.contains('open'))};
 window.addEventListener('resize',()=>{drawGuides();evUI();zTurn(0)});
 /* ---------- tap the picture: show every control, or clear the screen ---------- */
 const TAPCLEAR=false;/* tap-to-clear is switched off for now; set true to bring it back */
@@ -800,6 +838,7 @@ function buildQual(){const box=$('qual');box.textContent='';const F=[12,18,24,30
 const B=['8-bit','10-bit'],C=['H.264','HEVC','ProRes'],S=SH.map(d=>d?'1/'+d:'Auto'),T=['Off','Standard','Cinematic'];
 
 const pick=(name,opts,cur,show,set)=>{const c=el('div','ctl'),lab=el('div','lab');lab.append(el('span','',name),el('span','val',show));const r=el('div','rowx');opts.forEach((o,i)=>{const b=el('button','pill'+(i===cur?' on':''),String(o));b.onclick=()=>{set(i);buildQual();buildCtls()};r.appendChild(b)});c.append(lab,r);box.appendChild(c)};
+pick('Zoom and exposure controls',CTL,Q.ctl,CTL[Q.ctl],i=>{Q.ctl=i;applyCtl()});
 pick('Resolution',RES,Q.res,RES[Q.res],i=>{Q.res=i;if(i===3)toast('4K is heavy for a web test and may stutter')});
 pick('Frame rate',F,F.indexOf(P.fps),P.fps+' fps',i=>{P.fps=F[i];shApply()});
 pick('Shutter speed',S,Q.shut,S[Q.shut],i=>{Q.shut=i;if(i)shApply();else{const d=lookBase().blurAmt;P.blurAmt=typeof d==='number'?d:.2}});
@@ -858,7 +897,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='42';
+const BUILD='43';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
