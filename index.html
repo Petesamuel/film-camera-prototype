@@ -250,7 +250,8 @@ body.ctl-wheel #app #read{position:absolute}body.ctl-wheel .wc .hm{right:11px;bo
 .sw.well input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 #cmenu{position:absolute;left:8px;bottom:calc(100% + 8px);width:192px;padding:10px;border-radius:12px;background:rgba(18,18,20,.8);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transform-origin:bottom left;transition:opacity .18s,transform .25s cubic-bezier(.3,1.3,.5,1),visibility .18s;z-index:2}
 #cmenu.open{opacity:1;visibility:visible;transform:none}
-#lpill{transition:opacity .15s}#tray.cm #lpill{opacity:0;pointer-events:none}
+#lpill{transition:opacity .15s}#tray.cm #lpill,#tray.cm #lreset{opacity:0;pointer-events:none}
+#lreset{position:absolute;right:0;bottom:calc(100% + 10px);height:28px;padding:0 10px;border-radius:8px;background:rgba(22,22,24,.62);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);white-space:nowrap;transition:opacity .15s}#lreset::after{content:"";position:absolute;inset:-8px -6px}
 .cmw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cw{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.65)}
 .cw i{width:100%;height:44px;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
@@ -439,6 +440,7 @@ body.ctl-btn #zin,body.ctl-btn #ein{order:0}body.ctl-btn .wheel{order:1}body.ctl
 <section id="tray" aria-label="Looks">
 <div id="lmenu" hidden></div><button id="lname" hidden></button>
 <button id="lpill" aria-label="Current look. Tap to choose a look. Swipe the picture to change it."><span id="lpillT">Clean</span></button>
+<button id="lreset" hidden aria-label="Reset everything to the look">Reset all</button>
 <div id="cmenu" role="group" aria-label="Custom colors"></div>
 <div id="pg0" role="group" aria-label="Look tools"></div>
 <div id="pg1" hidden>
@@ -862,14 +864,16 @@ const show=()=>{const v=P[k];val.textContent=Math.round((v-z)/(max-z)*100);const
 const dv=()=>{const d=lookBase()[k];return typeof d==='number'?d:null};let sx=null,v0=0,ls=0,mv=false;
 c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);sx=e.clientX;v0=P[k];mv=false;ls=Math.round((P[k]-min)/(max-min)*20);c.classList.add('drag')});
 c.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(!mv&&Math.abs(dx)<4)return;mv=true;let v=Math.max(min,Math.min(max,v0+dx/170*(max-min)));const d=dv();if(d!=null&&Math.abs(v-d)<(max-min)*.02)v=d;P[k]=v;const st=Math.round((v-min)/(max-min)*20);if(st!==ls){ls=st;hap(v===d||v<=min||v>=max?14:5)}show()});
-const end=()=>{sx=null;c.classList.remove('drag')};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+const end=()=>{sx=null;c.classList.remove('drag');rsUI()};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 c.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;if(d){P[k]=Math.max(min,Math.min(max,P[k]+d*(max-min)/50));show();e.preventDefault()}});
-dbl(c,()=>{const d=dv();if(d!=null){P[k]=d;show()}});show();box.appendChild(c)}
+dbl(c,()=>{const d=dv();if(d!=null){P[k]=d;show();rsUI()}});show();box.appendChild(c)}
 let lkS=0;
 function lookStrip(box){const r=el('div','sws');let onEl=null;const add=el('button','sw');const ai=el('i','plus');ai.innerHTML='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';add.appendChild(ai);add.setAttribute('aria-label','Save the current look');add.onclick=()=>dlgOpen(-1);r.appendChild(add);
 lookKeys().forEach(k=>{const sv=k.charAt(0)==='@',l=sv?SAVED.find(q=>'@'+q.name===k):null,on=stock===k;const b=el('button','sw lkt'+(on?' on':''));const i=el('i');i.style.background=sv?swatch(l.p):STOCKS[k].sw;b.appendChild(i);b.setAttribute('aria-label',k.replace(/^@/,'')+(sv?', saved look. Tap again to rename or delete.':''));b.setAttribute('aria-pressed',on);if(on)onEl=b;b.onclick=()=>{if(sv&&stock===k){dlgOpen(SAVED.indexOf(l));return}setLook(k);hap()};r.appendChild(b)});
 box.appendChild(r);r.scrollLeft=lkS;if(onEl){const x0=onEl.offsetLeft,x1=x0+onEl.offsetWidth;if(x0<r.scrollLeft)r.scrollLeft=x0-8;else if(x1>r.scrollLeft+r.clientWidth)r.scrollLeft=x1-r.clientWidth+8}lkS=r.scrollLeft;r.addEventListener('scroll',()=>{lkS=r.scrollLeft},{passive:true})}
-function buildCtls(keep){const g=$('pg0'),bar=$('pg1');lookUI();if(page<0||PAGES[page].id!=='color')cmOpen(false);if(page<0){bar.hidden=true;g.hidden=false;buildChips();return}g.hidden=true;bar.hidden=false;const pg=PAGES[page],top=$('pgtop'),rl=$('rulers');$('ptitle').textContent=pg.name;$('lval').textContent='';top.textContent='';rl.textContent='';
+function rsUI(){$('lreset').hidden=!PAGES.some(modified)}
+$('lreset').onclick=()=>{setLook(stock&&lookKeys().includes(stock)?stock:'Clean');hap(14);toast('Everything reset to '+(stockName()||'Clean'))};
+function buildCtls(keep){const g=$('pg0'),bar=$('pg1');lookUI();rsUI();if(page<0||PAGES[page].id!=='color')cmOpen(false);if(page<0){bar.hidden=true;g.hidden=false;buildChips();return}g.hidden=true;bar.hidden=false;const pg=PAGES[page],top=$('pgtop'),rl=$('rulers');$('ptitle').textContent=pg.name;$('lval').textContent='';top.textContent='';rl.textContent='';
 if(pg.id==='look')lookStrip(top);else if(pg.id==='color')colorUI(top,keep);else if(pg.id==='grain')typeUI(top);top.hidden=!top.firstChild;
 const R=pg.r||[];rl.hidden=!R.length;rl.style.gridTemplateColumns='repeat('+(R.length<=4?R.length:3)+',1fr)';R.forEach(q=>ruler(rl,q[0]==='@amt'?(P.filter>0?'fstr':'gInt'):q[0],q[1],q[2],q[3]))}
 $('pback').onclick=()=>{page=-1;hap();buildCtls()};
@@ -938,7 +942,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='49';
+const BUILD='50';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
