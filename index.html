@@ -470,13 +470,13 @@ const STOCKS={
 'Nightdrift 12':{gtype:1,gInt:.35,gS:'#0f5a4a',gH:'#ffd36b',strength:1,temp:-.1,fade:.1,sat:1.3,contrast:1.2,grain:.45,grainSize:1.8,dust:.05,scratch:0,hal:.5,bloom:.4,fps:12,blurAmt:1,vig:.4,ca:.2,weave:.05,flick:.1,tape:0,tS:[0,.05,.04],tH:[.95,1,.9],sw:'linear-gradient(180deg,#0f3b3a,#e0c060 62%,#0b2424 62%)'},
 'Playback 94':{gtype:3,strength:1,temp:0,fade:.2,sat:.8,contrast:.95,grain:.15,grainSize:1.5,dust:0,scratch:0,hal:0,bloom:.3,fps:30,blurAmt:.35,vig:.1,ca:.5,weave:0,flick:0,tape:.8,tS:[.03,.02,.05],tH:[.97,.97,1],sw:'linear-gradient(180deg,#4a3f66,#c77a9a 62%,#2b2440 62%)'}
 };
-const P={fish:0,circ:0,filter:0,fstr:1,duoA:'#1b1f4b',duoB:'#ffb36b'};
+const P={roll:0,fish:0,circ:0,filter:0,fstr:1,duoA:'#1b1f4b',duoB:'#ffb36b'};
 let stock='Clean';
 
 const FILTERS=['None','B&W','Negative','Infrared','Sepia','Cyanotype','Bleach','Duotone'];
 const DUOS=[['Dusk','#1b1f4b','#ffb36b'],['Moss','#0b3d2e','#f5e6a8'],['Rose','#3a0d3d','#ff8fa3'],['Ice','#101018','#4fd1ff'],['Ember','#4a0f0f','#ffe08a']];
 const GRADES=[['Orange & Teal','#1f6f78','#ff9a3c'],['Green & Purple','#5b2a86','#9be36a'],['Blue & Yellow','#24408e','#ffd75e'],['Magenta & Green','#1f6b3a','#ff7ad1'],['Red & Cyan','#0f7c8c','#ff5a4a'],['Warm & Cool','#2c3e73','#ffc48a']];
-const BASE={filter:0,fstr:1,gtype:0,gex:0,hi:0,sh:0,wh:0,bl:0,tint:0,gInt:0,gS:'#1f6f78',gH:'#ff9a3c'};
+const BASE={roll:0,filter:0,fstr:1,gtype:0,gex:0,hi:0,sh:0,wh:0,bl:0,tint:0,gInt:0,gS:'#1f6f78',gH:'#ff9a3c'};
 Object.assign(P,BASE,STOCKS[stock]);
 const LAYERS=[
 {name:'Light',ctl:[['contrast','Contrast',.5,1.5],['hi','Highlights',-1,1],['sh','Shadows',-1,1],['wh','Whites',-1,1],['bl','Blacks',-1,1]]},
@@ -508,7 +508,7 @@ vec3 c=texture2D(src,uv).rgb*ex;c.r*=1.+wt*.2;c.b*=1.-wt*.2;c.g*=1.-wi*.14;if(uv
 if(circ>.5&&fish>.01)c*=smoothstep(1.,.97,sqrt(r2));
 gl_FragColor=vec4(mix(texture2D(prev,v).rgb,c,alpha),1.);}`;
 const FS2=`precision highp float;varying vec2 v;uniform sampler2D tex;uniform vec2 res,wv;
-uniform float seed,str,temp,fade,sat,con,grain,gsize,dust,scr,hal,bloom,vig,ca,flick,tape,fstr,lg,gex,hi,sh,wh,bl,tint,gi;uniform int filt,gt;uniform vec3 tS,tH,dA,dB,gS,gH;
+uniform float tm,roll,seed,str,temp,fade,sat,con,grain,gsize,dust,scr,hal,bloom,vig,ca,flick,tape,fstr,lg,gex,hi,sh,wh,bl,tint,gi;uniform int filt,gt;uniform vec3 tS,tH,dA,dB,gS,gH;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
@@ -523,7 +523,7 @@ vec3 g=vec3(0.);
 vec3 av=vec3(0.),g2=vec3(0.);
 float rot=h(gl_FragCoord.xy+seed)*6.2832;
 for(int i=0;i<16;i++){float fi=float(i);float an=fi*2.39996+rot;vec2 o=vec2(cos(an),sin(an))*sqrt((fi+.5)/16.)*.042*vec2(res.y/res.x,1.);vec3 s=texture2D(tex,uv+o).rgb;av+=s;g+=s*clamp((L(s)-.65)/.35,0.,1.);g2+=s*clamp((L(s)-.5)/.4,0.,1.);}
-g/=16.;g2/=16.;av/=16.;c+=g2*bloom*1.3+vec3(1.,.32,.12)*L(g)*hal*1.6;c=mix(c,1.-(1.-c)*(1.-av*.4),bloom*.4);
+g/=16.;g2/=16.;av/=16.;c+=g2*bloom*1.3+vec3(1.,.32,.12)*L(g)*hal*1.6;if(roll>0.){vec3 rc=clamp(abs(fract(tm*.09+uv.y*.55+uv.x*.15+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.);c+=rc*(L(g2)*1.7+L(av)*.1)*roll;}c=mix(c,1.-(1.-c)*(1.-av*.4),bloom*.4);
 c*=gex;float l=L(c);c+=hi*.3*smoothstep(.45,1.,l)+sh*.3*(1.-smoothstep(0.,.55,l))+wh*.25*l*l+bl*.2*pow(1.-clamp(l,0.,1.),3.);
 c=(c-.5)*con+.5;c.r*=1.+temp*.18;c.b*=1.-temp*.18;c.g*=1.-tint*.14;l=clamp(L(c),0.,1.);
 c+=((gS-L(gS))*(1.-l)+(gH-L(gH))*l)*gi*.7;l=L(c);c=mix(vec3(l),c,sat);
@@ -740,7 +740,7 @@ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);first=false;ri=wi;
 gl.bindFramebuffer(gl.FRAMEBUFFER,trOn?fbT.f:null);gl.useProgram(p2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo[ri].t);gl.uniform1i(U(p2,'tex'),0);
 frame=(frame+1)%997;const f=(n,v)=>gl.uniform1f(U(p2,n),v);
 gl.uniform2f(U(p2,'res'),W,H);gl.uniform2f(U(p2,'wv'),(Math.random()-.5)*.005*P.weave,(Math.random()-.5)*.005*P.weave);
-f('seed',frame);f('str',P.strength);f('temp',P.temp);f('fade',P.fade);f('sat',P.sat);f('con',P.contrast);f('grain',P.grain);f('gsize',Math.max(1,P.grainSize*W/1100));f('dust',P.dust);f('scr',P.scratch);f('hal',P.hal);f('bloom',P.bloom);f('vig',P.vig);f('ca',P.ca);f('flick',P.flick);f('tape',P.tape);f('fstr',P.fstr);f('gex',Math.pow(2,P.gex));f('hi',P.hi);f('sh',P.sh);f('wh',P.wh);f('bl',P.bl);f('tint',P.tint);f('gi',P.gInt);gl.uniform3fv(U(p2,'gS'),hex(P.gS));gl.uniform3fv(U(p2,'gH'),hex(P.gH));f('lg',Q.log);
+f('seed',frame);f('tm',(performance.now()/1000)%600);f('roll',P.roll||0);f('str',P.strength);f('temp',P.temp);f('fade',P.fade);f('sat',P.sat);f('con',P.contrast);f('grain',P.grain);f('gsize',Math.max(1,P.grainSize*W/1100));f('dust',P.dust);f('scr',P.scratch);f('hal',P.hal);f('bloom',P.bloom);f('vig',P.vig);f('ca',P.ca);f('flick',P.flick);f('tape',P.tape);f('fstr',P.fstr);f('gex',Math.pow(2,P.gex));f('hi',P.hi);f('sh',P.sh);f('wh',P.wh);f('bl',P.bl);f('tint',P.tint);f('gi',P.gInt);gl.uniform3fv(U(p2,'gS'),hex(P.gS));gl.uniform3fv(U(p2,'gH'),hex(P.gH));f('lg',Q.log);
 gl.uniform1i(U(p2,'filt'),P.filter);gl.uniform1i(U(p2,'gt'),P.gtype);gl.uniform3fv(U(p2,'tS'),P.tS);gl.uniform3fv(U(p2,'tH'),P.tH);gl.uniform3fv(U(p2,'dA'),hex(P.duoA));gl.uniform3fv(U(p2,'dB'),hex(P.duoB));
 gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 if(trOn){const tp=window.__trp!=null?window.__trp:Math.min(1,(performance.now()-trT)/TRD);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(p3);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texF);gl.uniform1i(U(p3,'A'),0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fbT.t);gl.uniform1i(U(p3,'B'),1);gl.uniform1f(U(p3,'p'),tp);gl.uniform1f(U(p3,'ty'),trSel);gl.uniform1f(U(p3,'oa'),W/H);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);if(tp>=1)trOn=false}}
@@ -788,7 +788,7 @@ const PAGES=[
 {id:'color',name:'Color',icon:'<path d="M12 3.5s6 6 6 10.3a6 6 0 0 1-12 0c0-4.300 6-10.300 6-10.300z"/>',r:[['@amt','Amount',0,1],['sat','Saturation',0,2],['strength','Film',0,1]]},
 {id:'light',name:'Light',icon:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',r:[['contrast','Contrast',.5,1.5],['hi','Highlights',-1,1],['sh','Shadows',-1,1],['wh','Whites',-1,1],['bl','Blacks',-1,1],['fade','Fade',0,1]]},
 {id:'grain',name:'Grain',icon:'<g fill="currentColor" stroke="none"><circle cx="7" cy="7" r="1.5"/><circle cx="13.500" cy="5.500" r="1.200"/><circle cx="17.500" cy="10.500" r="1.600"/><circle cx="10.500" cy="12" r="1.300"/><circle cx="6" cy="15.500" r="1.400"/><circle cx="14" cy="17.500" r="1.500"/><circle cx="18.500" cy="16.500" r="1"/></g>',r:[['grain','Amount',0,1],['grainSize','Size',1,4]]},
-{id:'glow',name:'Glow',icon:'<circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="8.500" stroke-dasharray="1.500 3.600"/>',r:[['bloom','Bloom',0,1],['hal','Halation',0,1],['ca','Fringe',0,1],['vig','Vignette',0,1]]},
+{id:'glow',name:'Glow',icon:'<circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="8.500" stroke-dasharray="1.500 3.600"/>',r:[['bloom','Bloom',0,1],['hal','Halation',0,1],['roll','Color roll',0,1],['ca','Fringe',0,1],['vig','Vignette',0,1]]},
 {id:'age',name:'Age',icon:'<path d="M7 4h10M7 20h10M8 4c0 5.500 8 5 8 16M16 4c0 5.500-8 5-8 16"/>',r:[['dust','Dust',0,1],['scratch','Scratches',0,1],['weave','Weave',0,1],['flick','Flicker',0,1],['tape','Tape',0,1]]}];
 let page=-1;
 function modified(pg){if(!pg.r)return false;const b=lookBase(),ks=pg.r.map(q=>q[0]==='@amt'?(P.filter>0?'fstr':'gInt'):q[0]);if(pg.id==='color')ks.push('filter','gInt','gS','gH');if(pg.id==='grain')ks.push('gtype');return ks.some(k=>b[k]!==undefined&&(typeof P[k]==='number'?Math.abs(P[k]-b[k])>.005:P[k]!==b[k]))}
@@ -897,7 +897,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='43';
+const BUILD='44';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
