@@ -569,7 +569,7 @@ else if(ty<8.5)c=mix(a,b,step(fract(v.y*9.),e));
 else if(ty<9.5){vec2 q=v*vec2(8.*oa,8.);float odd=mod(floor(q.x)+floor(q.y),2.);c=mix(a,b,step(fract(q.x),clamp(e*2.-odd,0.,1.)));}
 else{float an=atan((v.x-.5)*oa,v.y-.5)/6.2831853;an=an<0.?an+1.:an;c=mix(a,b,step(an,e*1.001));}
 gl_FragColor=vec4(c,1.);}`;
-const TRANS=['Cut','Fade','White fade','Overlap','Wipe','Slide','Circle','Mosaic','Blinds','Checker','Clock'],TRD=900;
+const TRANS=['Cut','Fade','White fade','Overlap','Wipe','Slide','Circle','Mosaic','Blinds','Checker','Clock'],TRD=2500;
 let fbT=null,texF=null,frz=false,trOn=false,trT=0,trSel=0,p3=null;
 function mkT(){if(fbT){gl.deleteTexture(fbT.t);gl.deleteFramebuffer(fbT.f)}const t=tex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,cv.width,cv.height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);fbT={t,f};if(texF)gl.deleteTexture(texF);texF=tex();frz=false;trOn=false}
 /* keep the last frame of the shot, so the next shot can transition in from it */
@@ -906,7 +906,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='46';
+const BUILD='47';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
