@@ -667,7 +667,7 @@ let evR=0,evC=0;
 wheel($('ew'),d=>{evR=Math.max(-2,Math.min(2,evR+d/60));const n=Math.round(evR*10)/10||0;if(n!==ev){ev=n;const c=Math.round(ev*3);if(c!==evC){evC=c;hap(ev===0?16:7)}}evLock=true;evUI()},()=>{evR=ev;evC=Math.round(ev*3);ed=true});
 $('ew').addEventListener('pointerup',()=>{ed=false});$('ew').addEventListener('pointercancel',()=>{ed=false});
 $('ew').addEventListener('keydown',e=>{const d=e.key==='ArrowUp'||e.key==='ArrowRight'?.1:e.key==='ArrowDown'||e.key==='ArrowLeft'?-.1:0;if(d){ev=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10;evLock=true;evUI();e.preventDefault()}});
-$('ecv').onclick=()=>$('emode').click();
+let eSup=false;$('ecv').onclick=()=>{if(eSup){eSup=false;return}$('emode').click()};
 /* three ways to work zoom and exposure: wheels, sliders or plus and minus buttons. The person picks one in Settings. */
 const CTL=['Wheels','Sliders','Buttons'];
 function applyCtl(){const b=document.body;b.classList.remove('ctl-wheel','ctl-slider','ctl-btn');b.classList.add(['ctl-wheel','ctl-slider','ctl-btn'][Q.ctl]||'ctl-wheel');try{localStorage.setItem('filmcam.ctl',String(Q.ctl))}catch(e){}lensOpen(false);requestAnimationFrame(()=>{zTurn(0);evUI()})}
@@ -678,6 +678,15 @@ holdBtn($('zout'),()=>{if(!Q.log){setDefl(-.7);hap()}},()=>setDefl(0));
 let eRep=0;const eStep=d=>{const n=Math.round(Math.max(-2,Math.min(2,ev+d))*10)/10||0;if(n!==ev||!evLock){ev=n;evLock=true;evUI();hap(ev===0?16:6)}},eStop=()=>{clearTimeout(eRep);clearInterval(eRep)};
 holdBtn($('ein'),()=>{eStep(.1);eStop();eRep=setTimeout(()=>{eRep=setInterval(()=>eStep(.1),110)},380)},eStop);
 holdBtn($('eout'),()=>{eStep(-.1);eStop();eRep=setTimeout(()=>{eRep=setInterval(()=>eStep(-.1),110)},380)},eStop);
+/* in Buttons mode a finger can also slide: press anywhere on the stack and drag up or down */
+function zSlide(elm,base){let y0=null,mv=false;elm.addEventListener('pointerdown',e=>{if(Q.ctl!==2||Q.log)return;y0=e.clientY;mv=false;try{elm.setPointerCapture(e.pointerId)}catch(_){}});
+elm.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(!mv&&Math.abs(dy)<8)return;if(!mv){mv=true;if(elm===rd){clearTimeout(rdH);rdHeld=true}}setDefl(Math.max(-1,Math.min(1,base+dy/90)))});
+const en=()=>{if(y0!=null&&mv)setDefl(0);y0=null};elm.addEventListener('pointerup',en);elm.addEventListener('pointercancel',en)}
+zSlide($('zin'),.7);zSlide($('zout'),-.7);zSlide(rd,0);
+function eSlide(elm){let y0=null,e0=0,mv=false;elm.addEventListener('pointerdown',e=>{if(Q.ctl!==2)return;y0=e.clientY;e0=ev;mv=false;try{elm.setPointerCapture(e.pointerId)}catch(_){}});
+elm.addEventListener('pointermove',e=>{if(y0==null)return;const dy=y0-e.clientY;if(!mv&&Math.abs(dy)<8)return;if(!mv){mv=true;eStop();if(elm.id==='ecv')eSup=true}const n=Math.round(Math.max(-2,Math.min(2,e0+dy/70))*10)/10||0;if(n!==ev||!evLock){const c=Math.round(n*3)!==Math.round(ev*3);ev=n;evLock=true;evUI();if(c)hap(ev===0?16:6)}});
+const en=()=>{y0=null};elm.addEventListener('pointerup',en);elm.addEventListener('pointercancel',en)}
+eSlide($('ein'));eSlide($('eout'));eSlide($('ecv'));
 applyCtl();
 /* auto exposure: meter the picture and ease the exposure toward a middle brightness, so the slider and number show what auto is doing */
 const mcv=document.createElement('canvas');mcv.width=mcv.height=16;const mx=mcv.getContext('2d',{willReadFrequently:true});let mT=0;
@@ -897,7 +906,7 @@ $('rClose').onclick=()=>{$('review').classList.remove('open');$('stage').textCon
 $('rSave').onclick=async()=>{if(!shown)return;try{if(dl){await dl.save({filename:shown.name,data:shown.blob});toast('Saved')}else{const a=el('a');a.href=url;a.download=shown.name;document.body.appendChild(a);a.click();a.remove()}}catch(e){toast('Saving was declined or is not available here')}};
 
 /* ---------- always load the newest version ---------- */
-const BUILD='45';
+const BUILD='46';
 if(!framed&&location.protocol.startsWith('http')){let tried=false;try{tried=sessionStorage.getItem('filmcam.upd')==='1'}catch(e){tried=true}
 if(!tried)fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='(\d+)'/);if(m&&+m[1]>+BUILD&&location.search!=='?v='+m[1]){try{sessionStorage.setItem('filmcam.upd','1')}catch(e){return}location.replace(location.pathname+'?v='+m[1])}}).catch(()=>{})}
 /* ---------- full screen ---------- */
